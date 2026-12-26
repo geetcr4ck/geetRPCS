@@ -134,6 +134,8 @@ assets/*
 !assets/screenshot-5.png
 !assets/screenshot-6.png
 !assets/discord-assets.png
+!assets/icons/
+!assets/icons/*.svg
 
 # Freebuff local workspace
 .freebuff/
