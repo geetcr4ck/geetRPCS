@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <NuGetAudit>false</NuGetAudit>
     <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>true</UseWPF>
@@ -26,11 +26,8 @@
   <ItemGroup>
     <PackageReference Include="DiscordRichPresence" Version="1.6.1.70" />
     <PackageReference Include="ModernWpfUI" Version="1.0.0-preview.7" />
-    <!-- No explicit System.Text.Json package: the .NET 8 framework ships a newer
-         build (8.0.14) than the 8.0.5 package. An explicit reference ALSO passes
-         the STJ source-generator analyzer twice to the WPF temporary project
-         (package analyzer + targeting-pack analyzer), which makes the generator
-         emit JsonContext twice -> CS0579/CS0102 duplicates in the _wpftmp build. -->
+    <!-- No explicit System.Text.Json package: .NET 10 ships it in-box.
+         An extra PackageReference runs the analyzer twice in _wpftmp (CS0579/CS0102 on JsonContext). -->
   </ItemGroup>
 
   <ItemGroup>
