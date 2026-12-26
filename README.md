@@ -31,7 +31,7 @@
   <a href="https://github.com/Lachee/discord-rpc-csharp">
     <img src="https://img.shields.io/badge/using-C%23-00bb88.svg?style=flat&logo=csharp&logoColor=white" alt="using C#"/>
   </a>
-  <img src="https://img.shields.io/badge/.NET_8.0-512BD4?style=flat&logo=dotnet&logoColor=white" alt=".NET 8"/>
+  <img src="https://img.shields.io/badge/.NET_10.0-512BD4?style=flat&logo=dotnet&logoColor=white" alt=".NET 10"/>
   <img src="https://img.shields.io/badge/Windows-0078D6?style=flat&logo=windows&logoColor=white" alt="Windows"/>
   <img src="https://img.shields.io/github/actions/workflow/status/geetcr4ck/geetRPCS/ci.yml?style=flat&label=CI&color=success" alt="CI"/>
   <a href="https://zread.ai/geetcr4ck/geetRPCS">
@@ -56,7 +56,7 @@
   <tr>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-windows-dark.svg"><img src="assets/icons/platform-windows-light.svg" width="48" height="48" alt=""></picture><br><b>Windows</b><br><sub>10 / 11 · x64</sub></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-discord-dark.svg"><img src="assets/icons/platform-discord-light.svg" width="48" height="48" alt=""></picture><br><b>Discord</b><br><sub>Desktop RPC</sub></td>
-    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-dotnet-dark.svg"><img src="assets/icons/platform-dotnet-light.svg" width="48" height="48" alt=""></picture><br><b>.NET 8</b><br><sub>Portable &amp; Minimal</sub></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-dotnet-dark.svg"><img src="assets/icons/platform-dotnet-light.svg" width="48" height="48" alt=""></picture><br><b>.NET 10</b><br><sub>Portable &amp; Minimal</sub></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-csharp-dark.svg"><img src="assets/icons/platform-csharp-light.svg" width="48" height="48" alt=""></picture><br><b>C#</b><br><sub>Fluent WPF</sub></td>
     <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-powershell-dark.svg"><img src="assets/icons/platform-powershell-light.svg" width="48" height="48" alt=""></picture><br><b>PowerShell</b><br><sub>1-line install</sub></td>
   </tr>
@@ -72,7 +72,7 @@
 irm https://bit.ly/geetrpcs | iex
 ```
 
-> The interactive installer offers **Portable** (standalone) or **Minimal** (requires .NET 8 Runtime) and asks whether to create Desktop / Start Menu shortcuts. Run the same command later to **update** — settings and shortcut preferences are preserved.
+> The interactive installer offers **Portable** (standalone) or **Minimal** (requires .NET 10 Runtime) and asks whether to create Desktop / Start Menu shortcuts. Run the same command later to **update** — settings and shortcut preferences are preserved.
 
 **Uninstall:**
 
@@ -85,7 +85,7 @@ irm https://bit.ly/geetrpcs-del | iex
 <details>
 <summary><b>🛠️ For Developers: Build from Source</b></summary>
 
-Requires the **[.NET 8.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)** on Windows.
+Requires the **[.NET 10.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)** on Windows.
 
 ```powershell
 git clone https://github.com/geetcr4ck/geetRPCS.git
@@ -94,7 +94,7 @@ cd geetRPCS
 # Portable (recommended): single self-contained EXE
 dotnet publish -c Release -r win-x64 -p:PublishSingleFile=true -p:SelfContained=true --output publish/portable
 
-# Minimal: small build, needs .NET 8 Runtime on the target machine
+# Minimal: small build, needs .NET 10 Runtime on the target machine
 dotnet publish -c Release -r win-x64 -p:PublishSingleFile=false -p:SelfContained=false --output publish/minimal
 
 # Run the test suite (apps.json integrity + language parity)

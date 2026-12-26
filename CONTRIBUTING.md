@@ -16,7 +16,7 @@ We love pull requests from everyone. By participating in this project, you agree
     git clone https://github.com/geetcr4ck/geetRPCS.git
     cd geetRPCS
     ```
-3.  **Install .NET 8.0 SDK** if you haven't already.
+3.  **Install .NET 10.0 SDK** if you haven't already.
 4.  **Build the project** to ensure everything is working:
     ```bash
     dotnet build
@@ -80,7 +80,7 @@ Please check out our [Localization Guide](LOCALIZATION.md) for detailed instruct
 
 ## Coding Style
 
-*   We use **C#** and **.NET 8.0**.
+*   We use **C#** and **.NET 10.0**.
 *   Follow [Microsoft's C# Coding Conventions](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions).
 *   Ensure all new features handle potential errors gracefully (try-catch blocks where appropriate).
 *   Logging: Use the centralized logging system (`Logger.LogError`, `Logger.LogInfo`) instead of `Console.WriteLine`.

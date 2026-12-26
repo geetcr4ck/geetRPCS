@@ -207,7 +207,7 @@ function Install-GeetRPCS {
             if ([string]::IsNullOrWhiteSpace($Version)) {
                 $versionOptions = @(
                     "Portable (Recommended) - Standalone, no dependencies",
-                    "Minimal - Smaller size, requires .NET 8.0 Runtime"
+                    "Minimal - Smaller size, requires .NET 10.0 Runtime"
                 )
                 $versionChoice = Show-Menu -Title "Select Version:" -Options $versionOptions -Default 0
                 $Version = if ($versionChoice -eq 0) { "portable" } else { "minimal" }
