@@ -40,17 +40,31 @@
 </p>
 
 <p align="center">
-  <a href="#-quick-start">Quick Start</a> •
-  <a href="#-features">Features</a> •
-  <a href="#-supported-apps">Supported Apps</a> •
-  <a href="#%EF%B8%8F-configuration">Configuration</a> •
-  <a href="#-faq">FAQ</a> •
+  <a href="#quick-start">Quick Start</a> •
+  <a href="#features">Features</a> •
+  <a href="#supported-apps">Supported Apps</a> •
+  <a href="#configuration">Configuration</a> •
+  <a href="#faq">FAQ</a> •
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 ---
 
-## 🚀 Quick Start
+<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-dark.svg"><img src="assets/icons/platform-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Platform &amp; Stack</h2>
+
+<table align="center">
+  <tr>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-windows-dark.svg"><img src="assets/icons/platform-windows-light.svg" width="48" height="48" alt=""></picture><br><b>Windows</b><br><sub>10 / 11 · x64</sub></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-discord-dark.svg"><img src="assets/icons/platform-discord-light.svg" width="48" height="48" alt=""></picture><br><b>Discord</b><br><sub>Desktop RPC</sub></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-dotnet-dark.svg"><img src="assets/icons/platform-dotnet-light.svg" width="48" height="48" alt=""></picture><br><b>.NET 8</b><br><sub>Portable &amp; Minimal</sub></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-csharp-dark.svg"><img src="assets/icons/platform-csharp-light.svg" width="48" height="48" alt=""></picture><br><b>C#</b><br><sub>Fluent WPF</sub></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-powershell-dark.svg"><img src="assets/icons/platform-powershell-light.svg" width="48" height="48" alt=""></picture><br><b>PowerShell</b><br><sub>1-line install</sub></td>
+  </tr>
+</table>
+
+---
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/quick-start-dark.svg"><img src="assets/icons/quick-start-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Quick Start
 
 **Install** (open **PowerShell**):
 
@@ -93,7 +107,7 @@ Output lands in `publish/portable/` or `publish/minimal/`.
 
 ---
 
-## ✨ Features
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/features-dark.svg"><img src="assets/icons/features-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Features
 
 **Core**
 
@@ -129,7 +143,7 @@ Output lands in `publish/portable/` or `publish/minimal/`.
 
 ---
 
-## 🎯 Supported Apps
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/supported-apps-dark.svg"><img src="assets/icons/supported-apps-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Supported Apps
 
 76 process entries ship in `apps.json` across:
 
@@ -152,9 +166,9 @@ Output lands in `publish/portable/` or `publish/minimal/`.
 
 ---
 
-## 🖥️ Usage
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/usage-dark.svg"><img src="assets/icons/usage-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Usage
 
-### ⌨️ Global Hotkeys
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/hotkeys-dark.svg"><img src="assets/icons/hotkeys-light.svg" width="28" height="28" align="absmiddle" alt=""></picture> Global Hotkeys
 
 | Shortcut | Function |
 | :--- | :--- |
@@ -164,7 +178,7 @@ Output lands in `publish/portable/` or `publish/minimal/`.
 | `Ctrl + Alt + R` | 🔄 Reload Config |
 | `Ctrl + Alt + S` | 📊 Show Today's Stats |
 
-### 🖱️ System Tray Menu
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/tray-dark.svg"><img src="assets/icons/tray-light.svg" width="28" height="28" align="absmiddle" alt=""></picture> System Tray Menu
 
 Right-click the tray icon:
 
@@ -181,7 +195,7 @@ Right-click the tray icon:
 | 🌐 Language | Switch between 23 translations |
 | ❓ Help & Guide | Built-in 6-topic guide, localized |
 
-### 📸 Screenshots
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/screenshots-dark.svg"><img src="assets/icons/screenshots-light.svg" width="28" height="28" align="absmiddle" alt=""></picture> Screenshots
 
 <p align="center">
   <table>
@@ -200,7 +214,7 @@ Right-click the tray icon:
 
 ---
 
-## ⚙️ Configuration
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/configuration-dark.svg"><img src="assets/icons/configuration-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Configuration
 
 > 💡 **Prefer the GUI** — the **Custom Rich Presence** and **Manage Apps** tray dialogs cover everything below. The JSON files remain fully supported for power users.
 
@@ -236,7 +250,7 @@ Out of the box geetRPCS works without any config file. Edit [`config.json`](conf
 
 ---
 
-## ❓ FAQ
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/faq-dark.svg"><img src="assets/icons/faq-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> FAQ
 
 <details>
 <summary><b>Presence not showing on Discord?</b></summary>
@@ -288,7 +302,7 @@ For automatic updates, enable **Auto-Update** from the tray menu (off by default
 
 ---
 
-## 🛡️ Security
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/security-dark.svg"><img src="assets/icons/security-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Security
 
 **100% open source (Apache 2.0)** — inspect every line in this repository.
 
@@ -305,7 +319,7 @@ Verify the binary on [VirusTotal](https://www.virustotal.com) or whitelist it in
 
 ---
 
-## 📞 Links
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/links-dark.svg"><img src="assets/icons/links-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Links
 
 <p align="center">
   <a href="https://github.com/geetcr4ck/geetRPCS/issues">🐛 Report Bug</a> •
