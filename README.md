@@ -200,14 +200,14 @@ Right-click the tray icon:
 <p align="center">
   <table>
     <tr>
-      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-1.png" width="100%"/></td>
-      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-2.png" width="100%"/></td>
-      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-3.png" width="100%"/></td>
+      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-1.png" width="100%" alt="geetRPCS Discord Rich Presence showcase for Blender, FL Studio 2026, and Brave Browser private mode"/></td>
+      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-2.png" width="100%" alt="geetRPCS Fluent system tray menu in Light and Dark themes with Theme submenu"/></td>
+      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-3.png" width="100%" alt="geetRPCS live Discord Presence Preview window showing FL Studio 2026 and asset info"/></td>
     </tr>
     <tr>
-      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-6.png" width="100%"/></td>
-      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-4.png" width="100%"/></td>
-      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-5.png" width="100%"/></td>
+      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-4.png" width="100%" alt="geetRPCS Manage Applications window with per-app override and Add Custom App dialog"/></td>
+      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-5.png" width="100%" alt="geetRPCS Custom Rich Presence editor with placeholders and button slots"/></td>
+      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-6.png" width="100%" alt="geetRPCS built-in Help and Guide window showing the Features topic"/></td>
     </tr>
   </table>
 </p>
