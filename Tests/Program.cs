@@ -38,19 +38,18 @@ namespace Tests
             if (!condition) _failures++;
         }
 
-        /// <summary>Most saturated blue pixel within the image-margin column
-        /// (x &lt; 34) of a rendered menu — the core of an accent-colored glyph. The
-        /// menu border is neutral gray (b-r == 0) so it is never selected.</summary>
-        private static System.Drawing.Color MostBluePixelInColumn(System.Drawing.Bitmap bmp)
+        // Closest opaque pixel in the icon column (x < 34) to the active accent, regardless of OS accent hue.
+        private static System.Drawing.Color ClosestPixelInColumn(System.Drawing.Bitmap bmp, System.Drawing.Color target)
         {
             var best = System.Drawing.Color.Transparent;
-            int bestBr = -1;
+            int bestDist = int.MaxValue;
             for (int y = 0; y < bmp.Height; y++)
                 for (int x = 0; x < 34; x++)
                 {
                     var p = bmp.GetPixel(x, y);
-                    int br = p.B - p.R;
-                    if (p.A > 25 && br > bestBr) { best = p; bestBr = br; }
+                    if (p.A <= 25) continue;
+                    int dist = Math.Abs(p.R - target.R) + Math.Abs(p.G - target.G) + Math.Abs(p.B - target.B);
+                    if (dist < bestDist) { best = p; bestDist = dist; }
                 }
             return best;
         }
@@ -1046,10 +1045,18 @@ namespace Tests
                     "SystemFillColorCautionBrush",
                     "SystemFillColorCriticalBrush",
                     "SystemFillColorCautionBackgroundBrush",
+                    "ApplicationPageBackgroundThemeBrush",
+                    "TextFillColorPrimaryBrush",
                     "AccentFillColorDefaultBrush",
+                    "AccentFillColorSecondaryBrush",
+                    "AccentFillColorTertiaryBrush",
                     "AccentTextFillColorPrimaryBrush",
                     "TextOnAccentFillColorPrimaryBrush",
-                    "DividerStrokeColorDefaultBrush"
+                    "SubtleFillColorSecondaryBrush",
+                    "TextFillColorSecondaryBrush",
+                    "DividerStrokeColorDefaultBrush",
+                    "ControlFillColorSecondaryBrush",
+                    "ControlFillColorTertiaryBrush"
                 };
                 foreach (var key in themeKeys)
                 {
@@ -1178,7 +1185,7 @@ namespace Tests
             Console.WriteLine("Tray menu visual snapshot (dark vs light) + toggle-state icons:");
             // Renders the tray menu (top-level + stats submenu) in dark and light to
             // PNGs under .visual/ (viewable in the preview gallery) and verifies the
-            // toggle-item ON indicator: .NET 8 renders Checked+Image as a hardcoded
+            // toggle-item ON indicator: .NET 8+ renders Checked+Image as a hardcoded
             // OS-blue square that no renderer override can stop, so image items show
             // their ON state as an ACCENT-colored 16px glyph (SetToggleState) instead
             // of the Checked property.
@@ -1282,20 +1289,28 @@ namespace Tests
                         }
                     return blues;
                 }
+                int IconColumnAccent(System.Drawing.Bitmap bmp, System.Drawing.Color acc)
+                {
+                    int matches = 0;
+                    for (int y = 0; y < bmp.Height; y++)
+                        for (int x = 0; x < 34; x++)
+                        {
+                            var p = bmp.GetPixel(x, y);
+                            if (p.A > 25 && Math.Abs(p.R - acc.R) <= 12 && Math.Abs(p.G - acc.G) <= 12 && Math.Abs(p.B - acc.B) <= 12) matches++;
+                        }
+                    return matches;
+                }
                 using (var onBmp = ToggleMenu(true))
                 {
-                    // The old .NET 8 checked+image rendering painted ~460 blue pixels
-                    // (a scaled OS-blue square); the 16px accent glyph is far smaller.
+                    // Legacy .NET 8+ checked+image rendering painted ~460 blue pixels; the 16px glyph is far smaller.
                     Check("toggle ON icon has no blue-square rendering", IconColumnBlue(onBmp) < 200);
-                    // Most saturated blue pixel within the icon column (x<34) — the
-                    // menu border is gray (b-r == 0) and the text is outside the column.
-                    var px = MostBluePixelInColumn(onBmp);
                     var acc = ThemePalette.AccentGlyph;
+                    var px = ClosestPixelInColumn(onBmp, acc);
                     Check("toggle ON icon is accent-colored",
                         Math.Abs(px.R - acc.R) <= 12 && Math.Abs(px.G - acc.G) <= 12 && Math.Abs(px.B - acc.B) <= 12);
                 }
                 using (var offBmp = ToggleMenu(false))
-                    Check("toggle OFF icon is not accent-colored", IconColumnBlue(offBmp) < 40);
+                    Check("toggle OFF icon is not accent-colored", IconColumnAccent(offBmp, ThemePalette.AccentGlyph) < 40);
 
                 // SetToggleState swaps the baked glyph color between accent and gray.
                 using (var toggleItem = new System.Windows.Forms.ToolStripMenuItem("T")
