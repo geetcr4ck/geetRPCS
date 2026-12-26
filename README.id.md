@@ -115,7 +115,7 @@ Output ada di `publish/portable/` atau `publish/minimal/`.
 - 🎨 **Animasi ikon tray** — rotasi 800 ms + pulse kecerahan saat berganti aplikasi
 - 🖱️ **Mouse Energy Detector** — Sleeping / Relaxing / Normal / Focused / Rush ditampilkan di status Discord Anda
 - 🎭 **Witty Narrative Engine** — teks humor bergilir lewat `witty.json` + placeholder `{witty_text}`
-- 🛡️ **Deteksi otomatis mode private/incognito** — Chrome, Edge, Firefox, Brave, Zen dalam bahasa UI apa pun; judul窗口 disamarkan jadi `**********`
+- 🛡️ **Deteksi otomatis mode private/incognito** — Chrome, Edge, Firefox, Brave, Zen dalam bahasa UI apa pun; judul window disamarkan jadi `**********`
 - 🔄 **Sticky presence** + zero input lag + dukungan JSON dengan komentar
 
 **Kontrol**
@@ -205,7 +205,7 @@ Klik kanan ikon tray:
       <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-3.png" width="100%"/></td>
     </tr>
     <tr>
-      <td></td>
+      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-6.png" width="100%"/></td>
       <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-4.png" width="100%"/></td>
       <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-5.png" width="100%"/></td>
     </tr>
