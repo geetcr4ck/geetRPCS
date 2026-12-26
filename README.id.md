@@ -200,14 +200,14 @@ Klik kanan ikon tray:
 <p align="center">
   <table>
     <tr>
-      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-1.png" width="100%"/></td>
-      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-2.png" width="100%"/></td>
-      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-3.png" width="100%"/></td>
+      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-1.png" width="100%" alt="Tampilan Discord Rich Presence geetRPCS untuk Blender, FL Studio 2026, dan mode privat Brave Browser"/></td>
+      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-2.png" width="100%" alt="Menu system tray Fluent geetRPCS dalam tema Light dan Dark beserta submenu Theme"/></td>
+      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-3.png" width="100%" alt="Jendela Discord Presence Preview geetRPCS menampilkan FL Studio 2026 dan info aset"/></td>
     </tr>
     <tr>
-      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-6.png" width="100%"/></td>
-      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-4.png" width="100%"/></td>
-      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-5.png" width="100%"/></td>
+      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-4.png" width="100%" alt="Jendela Manage Applications geetRPCS dengan override per aplikasi dan dialog Add Custom App"/></td>
+      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-5.png" width="100%" alt="Editor Custom Rich Presence geetRPCS dengan placeholder dan slot tombol"/></td>
+      <td><img src="https://raw.githubusercontent.com/geetcr4ck/geetRPCS/main/assets/screenshot-6.png" width="100%" alt="Jendela Help and Guide bawaan geetRPCS menampilkan topik Features"/></td>
     </tr>
   </table>
 </p>
