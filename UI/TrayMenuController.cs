@@ -290,7 +290,7 @@ namespace geetRPCS.UI
         /// WinForms menu items can't mix fonts in one string, and PUA glyphs get
         /// no GDI font-fallback — so the glyph is drawn into the item's Image.
         /// Toggle items (isChecked) render the glyph in the theme ACCENT color as
-        /// their ON indicator INSTEAD of the Checked property: .NET 8 WinForms
+        /// their ON indicator INSTEAD of the Checked property: .NET 8+ WinForms
         /// renders Checked+Image as a hardcoded OS-accent blue square scaled over
         /// the icon, which no renderer override can stop (the OnRenderItemCheck
         /// path isn't even called) and which clashes with the Fluent theme.
@@ -330,7 +330,7 @@ namespace geetRPCS.UI
         /// 16px placeholder otherwise. Same 16px accent rendering as the top-level
         /// toggle glyphs, so the whole menu uses one visual language instead of
         /// WinForms' internal checkmark (which also renders inconsistently under
-        /// .NET 8). Unselected rows must still carry an Image: WinForms collapses
+        /// .NET 8+). Unselected rows must still carry an Image: WinForms collapses
         /// the dropdown's image margin to zero width when no visible item has one,
         /// which shifts the submenu's text column off the main menu's alignment.</summary>
         internal static void SetSubmenuSelection(ToolStripMenuItem item, bool selected)

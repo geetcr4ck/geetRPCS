@@ -130,7 +130,7 @@ namespace geetRPCS.Utils
 
         /// <summary>
         /// Minimal MSAA IAccessible interop. The .NET Framework "Accessibility"
-        /// assembly does not exist on .NET 8, so only the vtable prefix up to
+        /// assembly does not exist on .NET 8+, so only the vtable prefix up to
         /// get_accName is declared here (IAccessible derives from IDispatch).
         /// </summary>
         [ComImport]
