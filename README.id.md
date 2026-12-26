@@ -40,17 +40,31 @@
 </p>
 
 <p align="center">
-  <a href="#-mulai-cepat">Mulai Cepat</a> •
-  <a href="#-fitur">Fitur</a> •
-  <a href="#-aplikasi-yang-didukung">Aplikasi yang Didukung</a> •
-  <a href="#%EF%B8%8F-konfigurasi">Konfigurasi</a> •
-  <a href="#-faq">FAQ</a> •
+  <a href="#mulai-cepat">Mulai Cepat</a> •
+  <a href="#fitur">Fitur</a> •
+  <a href="#aplikasi-yang-didukung">Aplikasi yang Didukung</a> •
+  <a href="#konfigurasi">Konfigurasi</a> •
+  <a href="#faq">FAQ</a> •
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 ---
 
-## 🚀 Mulai Cepat
+<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-dark.svg"><img src="assets/icons/platform-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Platform &amp; Ekosistem</h2>
+
+<table align="center">
+  <tr>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-windows-dark.svg"><img src="assets/icons/platform-windows-light.svg" width="48" height="48" alt=""></picture><br><b>Windows</b><br><sub>10 / 11 · x64</sub></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-discord-dark.svg"><img src="assets/icons/platform-discord-light.svg" width="48" height="48" alt=""></picture><br><b>Discord</b><br><sub>Desktop RPC</sub></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-dotnet-dark.svg"><img src="assets/icons/platform-dotnet-light.svg" width="48" height="48" alt=""></picture><br><b>.NET 8</b><br><sub>Portable &amp; Minimal</sub></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-csharp-dark.svg"><img src="assets/icons/platform-csharp-light.svg" width="48" height="48" alt=""></picture><br><b>C#</b><br><sub>Fluent WPF</sub></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/platform-powershell-dark.svg"><img src="assets/icons/platform-powershell-light.svg" width="48" height="48" alt=""></picture><br><b>PowerShell</b><br><sub>Install 1 baris</sub></td>
+  </tr>
+</table>
+
+---
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/quick-start-dark.svg"><img src="assets/icons/quick-start-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Mulai Cepat
 
 **Instalasi** (buka **PowerShell**):
 
@@ -93,7 +107,7 @@ Output ada di `publish/portable/` atau `publish/minimal/`.
 
 ---
 
-## ✨ Fitur
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/features-dark.svg"><img src="assets/icons/features-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Fitur
 
 **Inti**
 
@@ -129,7 +143,7 @@ Output ada di `publish/portable/` atau `publish/minimal/`.
 
 ---
 
-## 🎯 Aplikasi yang Didukung
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/supported-apps-dark.svg"><img src="assets/icons/supported-apps-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Aplikasi yang Didukung
 
 76 entri process di [`apps.json`](apps.json) mencakup:
 
@@ -152,9 +166,9 @@ Output ada di `publish/portable/` atau `publish/minimal/`.
 
 ---
 
-## 🖥️ Penggunaan
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/usage-dark.svg"><img src="assets/icons/usage-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Penggunaan
 
-### ⌨️ Global Hotkey
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/hotkeys-dark.svg"><img src="assets/icons/hotkeys-light.svg" width="28" height="28" align="absmiddle" alt=""></picture> Global Hotkey
 
 | Shortcut | Fungsi |
 | :--- | :--- |
@@ -164,7 +178,7 @@ Output ada di `publish/portable/` atau `publish/minimal/`.
 | `Ctrl + Alt + R` | 🔄 Reload Config |
 | `Ctrl + Alt + S` | 📊 Tampilkan Statistik Hari Ini |
 
-### 🖱️ Menu Tray
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/tray-dark.svg"><img src="assets/icons/tray-light.svg" width="28" height="28" align="absmiddle" alt=""></picture> Menu Tray
 
 Klik kanan ikon tray:
 
@@ -181,7 +195,7 @@ Klik kanan ikon tray:
 | 🌐 Language | Ganti di antara 23 terjemahan |
 | ❓ Help & Guide | Panduan 6-topik bawaan, terlokalisasi |
 
-### 📸 Screenshot
+### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/screenshots-dark.svg"><img src="assets/icons/screenshots-light.svg" width="28" height="28" align="absmiddle" alt=""></picture> Screenshot
 
 <p align="center">
   <table>
@@ -200,7 +214,7 @@ Klik kanan ikon tray:
 
 ---
 
-## ⚙️ Konfigurasi
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/configuration-dark.svg"><img src="assets/icons/configuration-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Konfigurasi
 
 > 💡 **Lebih suka GUI** — dialog tray **Custom Rich Presence** dan **Manage Apps** mencakup semua hal di bawah. File JSON tetap didukung penuh untuk power user.
 
@@ -236,7 +250,7 @@ geetRPCS bekerja langsung tanpa file config apa pun. Edit [`config.json`](config
 
 ---
 
-## ❓ FAQ
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/faq-dark.svg"><img src="assets/icons/faq-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> FAQ
 
 <details>
 <summary><b>Presence tidak muncul di Discord?</b></summary>
@@ -288,7 +302,7 @@ Untuk pembaruan otomatis, aktifkan **Auto-Update** dari menu tray (mati secara d
 
 ---
 
-## 🛡️ Keamanan
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/security-dark.svg"><img src="assets/icons/security-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Keamanan
 
 **100% open source (Apache 2.0)** — periksa setiap baris di repository ini.
 
@@ -305,7 +319,7 @@ Verifikasi biner di [VirusTotal](https://www.virustotal.com) atau whitelist di p
 
 ---
 
-## 📞 Tautan
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/links-dark.svg"><img src="assets/icons/links-light.svg" width="36" height="36" align="absmiddle" alt=""></picture> Tautan
 
 <p align="center">
   <a href="https://github.com/geetcr4ck/geetRPCS/issues">🐛 Laporkan Bug</a> •
