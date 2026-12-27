@@ -32,6 +32,11 @@ This feature analyzes mouse movement speed and click frequency locally to determ
 - **Raw Data:** Mouse coordinates and individual clicks are processed in real-time RAM and **discarded immediately**. They are never saved to disk or transmitted.
 - **Aggregated Data:** Only the calculated "Level" (e.g., "Focused") is displayed on Discord.
 
+### 1.5. Manage Apps: Scan PC (Optional)
+The **Scan PC** button in Manage Apps runs only when you click it; nothing is scanned at startup or in the background.
+- **What it reads:** the names and paths of programs with an open window, your Start menu shortcuts, and installed programs (the Windows Uninstall and App Paths registry keys and the files in their install folders).
+- **Where it goes:** nowhere. The result is kept in memory to mark detected apps and suggest programs that aren't listed yet, and is discarded when the window closes. It is never saved or transmitted.
+
 ## 2. External Services
 
 - **GitHub API:** The Application checks `api.github.com` to detect updates for the application and the `apps.json` database. This interaction is subject to [GitHub's Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement).

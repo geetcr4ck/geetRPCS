@@ -279,5 +279,15 @@
   "guide_link_releases": "🚀 Releases",
   "guide_link_app_id_doc": "🆔 Custom App ID Tutorial"
 ,
-  "presence_appid_section": "Discord Application ID (advanced)"
+  "presence_appid_section": "Discord Application ID (advanced)",
+  "manage_scan_pc": "Prohledat PC",
+  "manage_scanning": "Prohledávání…",
+  "manage_scan_hint": "Zjistí, které aplikace ze seznamu jsou v tomto PC (spuštěné aplikace, zástupci v nabídce Start, nainstalované programy). Spustí se jen po kliknutí a nic neopustí váš PC.",
+  "manage_filter_all": "Vše",
+  "manage_filter_detected": "Nalezené",
+  "manage_detected_running": "Spuštěno",
+  "manage_detected_installed": "V tomto PC",
+  "manage_suggestions": "Návrhy ({0})",
+  "manage_suggestions_hint": "Programy v tomto PC, které ještě nejsou v seznamu. Přidejte některý jako vlastní aplikaci.",
+  "manage_suggestion_add": "Přidat"
 }

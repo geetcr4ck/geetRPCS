@@ -279,5 +279,15 @@
   "guide_link_releases": "🚀 Releases",
   "guide_link_app_id_doc": "🆔 Custom App ID Tutorial"
 ,
-  "presence_appid_section": "Discord Application ID (advanced)"
+  "presence_appid_section": "Discord Application ID (advanced)",
+  "manage_scan_pc": "PC 검색",
+  "manage_scanning": "검색 중…",
+  "manage_scan_hint": "목록에 있는 앱 중 이 PC에 있는 앱을 찾습니다(실행 중인 앱, 시작 메뉴 바로 가기, 설치된 프로그램). 클릭할 때만 실행되며 어떤 정보도 PC 밖으로 나가지 않습니다.",
+  "manage_filter_all": "전체",
+  "manage_filter_detected": "감지됨",
+  "manage_detected_running": "실행 중",
+  "manage_detected_installed": "이 PC에 있음",
+  "manage_suggestions": "추천 ({0})",
+  "manage_suggestions_hint": "이 PC에 있지만 아직 목록에 없는 프로그램입니다. 사용자 지정 앱으로 추가하세요.",
+  "manage_suggestion_add": "추가"
 }

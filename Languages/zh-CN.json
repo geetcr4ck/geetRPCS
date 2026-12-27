@@ -279,5 +279,15 @@
   "guide_link_releases": "🚀 Releases",
   "guide_link_app_id_doc": "🆔 Custom App ID Tutorial"
 ,
-  "presence_appid_section": "Discord Application ID (advanced)"
+  "presence_appid_section": "Discord Application ID (advanced)",
+  "manage_scan_pc": "扫描电脑",
+  "manage_scanning": "正在扫描…",
+  "manage_scan_hint": "查找列表中的哪些应用在这台电脑上（正在运行的应用、开始菜单快捷方式、已安装的程序）。只在你点击时运行，不会有任何数据离开你的电脑。",
+  "manage_filter_all": "全部",
+  "manage_filter_detected": "已检测到",
+  "manage_detected_running": "正在运行",
+  "manage_detected_installed": "在这台电脑上",
+  "manage_suggestions": "建议 ({0})",
+  "manage_suggestions_hint": "这台电脑上尚未加入列表的程序。可将其添加为自定义应用。",
+  "manage_suggestion_add": "添加"
 }

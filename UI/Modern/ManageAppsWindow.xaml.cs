@@ -5,6 +5,11 @@
  * (Details/State, large image, Application ID, elapsed time, buttons) and
  * the Add Custom App flow. Overrides write through to settings.json; custom
  * apps are stored there too and merged over apps.json at load.
+ *
+ * One row per product: apps.json entries that share an app name (FL / FL64,
+ * UnrealEditor / UE4Editor) are toggled and edited together. An optional
+ * "Scan PC" (never automatic) adds an All / Detected filter and an opt-in
+ * list of suggestions; the full list stays the default view.
  */
 /*
  * Copyright (c) 2026 geetcr4ck
@@ -18,6 +23,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
@@ -44,7 +50,12 @@ namespace geetRPCS.UI.Modern
         private readonly Action<AppConfig> _onAddCustomApp;
         private readonly Action<string> _onRemoveCustomApp;
         private HashSet<string> _customProcesses;
+        private IReadOnlyList<AppConfig> _apps = Array.Empty<AppConfig>();
         private string _lastAppliedFilter; // null until the first ApplyFilter
+        // PC scan (optional, only on "Scan PC"): null until the user scans.
+        private List<DetectedProgram> _scanPrograms;
+        private bool _scanning;
+        private readonly ObservableCollection<SuggestionItem> _suggestions = new ObservableCollection<SuggestionItem>();
         private readonly System.Diagnostics.Stopwatch _openSw = new System.Diagnostics.Stopwatch();
         private static ImageSource _windowIcon;
 
@@ -57,6 +68,12 @@ namespace geetRPCS.UI.Modern
 
         /// <summary>All items (unfiltered). Exposed for tests.</summary>
         internal IReadOnlyList<AppItemViewModel> Items => _allItems;
+
+        /// <summary>Items that pass the current search and All/Detected filter. For tests.</summary>
+        internal int VisibleCount => _view.Count;
+
+        /// <summary>Programs offered by the last scan. For tests.</summary>
+        internal IReadOnlyList<SuggestionItem> Suggestions => _suggestions;
 
         /// <summary>Raised after a custom app was added/removed so the host can
         /// push fresh data back into RefreshData (the window never reads the
@@ -99,6 +116,15 @@ namespace geetRPCS.UI.Modern
             _onRemoveCustomApp = onRemoveCustomApp;
             // Without the callback (compat ctor / tests) the button would be a no-op.
             if (onAddCustomApp == null) AddAppButton.Visibility = Visibility.Collapsed;
+
+            ScanButton.Content = LanguageManager.Current.ManageScanPc ?? "Scan PC";
+            ScanButton.ToolTip = LanguageManager.Current.ManageScanHint
+                ?? "Finds which listed apps are on this PC (running apps, Start menu shortcuts, installed programs). Runs only when you click it, and nothing leaves your PC.";
+            FilterAll.Content = LanguageManager.Current.ManageFilterAll ?? "All";
+            FilterDetected.Content = LanguageManager.Current.ManageFilterDetected ?? "Detected";
+            SuggestionsHint.Text = LanguageManager.Current.ManageSuggestionsHint
+                ?? "Programs on this PC that aren't in the list yet. Add one as a custom app.";
+            SuggestionsList.ItemsSource = _suggestions;
 
             // Single stable view bound ONCE. Filtering mutates the view's Filter
             // predicate instead of replacing AppsList.ItemsSource with a new List
@@ -325,14 +351,14 @@ namespace geetRPCS.UI.Modern
             _customProcesses = customProcesses != null
                 ? new HashSet<string>(customProcesses, StringComparer.OrdinalIgnoreCase)
                 : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var sorted = (apps ?? Array.Empty<AppConfig>())
-                .OrderBy(a => a.AppName, StringComparer.OrdinalIgnoreCase).ToArray();
-            bool unchanged = _allItems.Count == sorted.Length;
+            _apps = apps ?? Array.Empty<AppConfig>();
+            var groups = GroupByProduct(_apps, _customProcesses);
+            bool unchanged = _allItems.Count == groups.Count;
             if (unchanged)
             {
                 for (int i = 0; i < _allItems.Count; i++)
                 {
-                    if (!StringComparer.OrdinalIgnoreCase.Equals(_allItems[i].App.Process, sorted[i].Process))
+                    if (!_allItems[i].Processes.SequenceEqual(groups[i].Select(a => a.Process), StringComparer.OrdinalIgnoreCase))
                     { unchanged = false; break; }
                 }
             }
@@ -344,6 +370,7 @@ namespace geetRPCS.UI.Modern
                 var disabled = new HashSet<string>(
                     disabledApps ?? new HashSet<string>(), StringComparer.OrdinalIgnoreCase);
                 foreach (var vm in _allItems) vm.RefreshState(disabled, overrides, _customProcesses);
+                if (_scanPrograms != null) ApplyScanResult();
                 if (AppsList.ItemsSource != null) ApplyFilter();
                 sw.Stop();
                 _openSw.Restart();
@@ -355,13 +382,14 @@ namespace geetRPCS.UI.Modern
             var disabledSet = new HashSet<string>(
                 disabledApps ?? new HashSet<string>(), StringComparer.OrdinalIgnoreCase);
             _allItems.Clear();
-            foreach (var a in sorted)
+            foreach (var g in groups)
             {
-                _allItems.Add(new AppItemViewModel(a, !disabledSet.Contains(a.Process), overrides,
-                    _customProcesses.Contains(a.Process), _onAppToggled, _onOverrideChanged));
+                _allItems.Add(new AppItemViewModel(g, disabledSet, overrides,
+                    g.Any(a => _customProcesses.Contains(a.Process)), _onAppToggled, _onOverrideChanged));
             }
             _view.Refresh();
-            if (AppsList.ItemsSource != null) ApplyFilter();
+            if (_scanPrograms != null) ApplyScanResult();
+            if (AppsList.ItemsSource != null) ApplyFilter(force: true);
             sw.Stop();
             _openSw.Restart();
             if (_allItems.Count > 0)
@@ -372,6 +400,36 @@ namespace geetRPCS.UI.Modern
             // window is still hidden, so the real show starts from an already
             // laid-out tree instead of a pending white pre-paint fill.
             if (!IsVisible) UpdateLayout();
+        }
+
+        /// <summary>One group per product: entries that share an app name
+        /// (case-insensitive; the process name when there is none) become one
+        /// row, in apps.json order within the group. Custom apps never join a
+        /// built-in group, so deleting one cannot touch a built-in entry.
+        /// Groups are sorted by name.</summary>
+        internal static List<List<AppConfig>> GroupByProduct(IEnumerable<AppConfig> apps, ICollection<string> customProcesses)
+        {
+            var groups = new List<List<AppConfig>>();
+            var byKey = new Dictionary<string, List<AppConfig>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var a in apps ?? Array.Empty<AppConfig>())
+            {
+                if (a == null || string.IsNullOrWhiteSpace(a.Process)) continue;
+                bool custom = customProcesses != null && customProcesses.Contains(a.Process);
+                string name = string.IsNullOrWhiteSpace(a.AppName) ? a.Process : a.AppName.Trim();
+                string key = (custom ? "custom:" : "db:") + name;
+                if (!byKey.TryGetValue(key, out var g))
+                {
+                    g = new List<AppConfig>();
+                    byKey[key] = g;
+                    groups.Add(g);
+                }
+                if (!g.Any(x => string.Equals(x.Process, a.Process, StringComparison.OrdinalIgnoreCase)))
+                    g.Add(a);
+            }
+            return groups
+                .OrderBy(g => g[0].AppName ?? g[0].Process, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(g => customProcesses != null && customProcesses.Contains(g[0].Process))
+                .ToList();
         }
 
         /// <summary>Window icon, decoded once per process (the 226KB .ico decode +
@@ -409,13 +467,17 @@ namespace geetRPCS.UI.Modern
         /// Skips when the text has not changed since the last application (the
         /// debounce timer can restart with identical text, e.g. after
         /// RefreshData), saving a full view refresh + row re-realization.</summary>
-        private void ApplyFilter()
+        private void ApplyFilter() => ApplyFilter(force: false);
+
+        private void ApplyFilter(bool force)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
             string filter = SearchBox.Text?.Trim() ?? "";
-            if (filter == _lastAppliedFilter) return;
-            _lastAppliedFilter = filter;
-            if (filter.Length == 0)
+            bool detectedOnly = DetectedOnly;
+            string state = (detectedOnly ? "detected:" : "all:") + filter;
+            if (!force && state == _lastAppliedFilter) return;
+            _lastAppliedFilter = state;
+            if (filter.Length == 0 && !detectedOnly)
             {
                 _view.Filter = null;
             }
@@ -426,8 +488,9 @@ namespace geetRPCS.UI.Modern
                 // Name + Process, without re-case-converting both strings per
                 // item per keystroke-pause.
                 string key = filter.ToLowerInvariant();
-                _view.Filter = obj => obj is AppItemViewModel v &&
-                    v.SearchKey.Contains(key, StringComparison.Ordinal);
+                _view.Filter = obj => obj is AppItemViewModel v
+                    && (!detectedOnly || v.IsDetected)
+                    && (key.Length == 0 || v.SearchKey.Contains(key, StringComparison.Ordinal));
             }
             CountText.Text = string.Format(
                 LanguageManager.Current.ManageAppsFound ?? "{0} apps found", _view.Count);
@@ -453,11 +516,87 @@ namespace geetRPCS.UI.Modern
             return IsActive && SearchBox.IsKeyboardFocused;
         }
 
+        // ----- PC scan (optional) -----
+
+        /// <summary>True when the Detected filter is chosen (only possible after a scan).</summary>
+        private bool DetectedOnly => _scanPrograms != null && FilterDetected.IsChecked == true;
+
+        private async void OnScanClick(object sender, RoutedEventArgs e)
+        {
+            if (_scanning) return;
+            _scanning = true;
+            ScanButton.IsEnabled = false;
+            ScanButton.Content = LanguageManager.Current.ManageScanning ?? "Scanning…";
+            try
+            {
+                var programs = await AppScanner.ScanAsync();
+                if (!IsLoaded) return;
+                ApplyScan(programs);
+                FilterDetected.IsChecked = true; // the user asked for it: show what was found
+            }
+            catch (Exception ex)
+            {
+                LogService.Log($"PC scan failed: {ex.Message}", "WARN", "ManageApps");
+            }
+            finally
+            {
+                _scanning = false;
+                ScanButton.IsEnabled = true;
+                ScanButton.Content = LanguageManager.Current.ManageScanPc ?? "Scan PC";
+            }
+        }
+
+        /// <summary>Applies a finished scan: marks detected rows, enables the
+        /// All / Detected filter and fills the suggestions. Internal for tests.</summary>
+        internal void ApplyScan(List<DetectedProgram> programs)
+        {
+            _scanPrograms = programs ?? new List<DetectedProgram>();
+            FilterPanel.IsEnabled = true;
+            ApplyScanResult();
+            ApplyFilter(force: true);
+        }
+
+        private void ApplyScanResult()
+        {
+            foreach (var vm in _allItems)
+                vm.SetDetection(AppScanner.FindMatch(vm.Entries, _scanPrograms));
+
+            _suggestions.Clear();
+            if (_onAddCustomApp != null) // suggestions can only be acted on with the add callback
+                foreach (var p in AppScanner.Suggestions(_scanPrograms, _apps))
+                    _suggestions.Add(new SuggestionItem(p));
+            SuggestionsToggle.Content = string.Format(
+                LanguageManager.Current.ManageSuggestions ?? "Suggestions ({0})", _suggestions.Count);
+            SuggestionsToggle.Visibility = _suggestions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (_suggestions.Count == 0) SuggestionsToggle.IsChecked = false;
+            UpdateSuggestionsPanel();
+        }
+
+        private void OnFilterChanged(object sender, RoutedEventArgs e)
+        {
+            if (_view != null && AppsList.ItemsSource != null) ApplyFilter();
+        }
+
+        private void OnSuggestionsToggled(object sender, RoutedEventArgs e) => UpdateSuggestionsPanel();
+
+        private void UpdateSuggestionsPanel()
+            => SuggestionsPanel.Visibility = SuggestionsToggle.IsChecked == true && _suggestions.Count > 0
+                ? Visibility.Visible : Visibility.Collapsed;
+
+        private void OnAddSuggestionClick(object sender, RoutedEventArgs e)
+        {
+            if (!(sender is FrameworkElement fe) || !(fe.DataContext is SuggestionItem item)) return;
+            AddCustomApp(item.Program.ExeName, item.Name);
+        }
+
         // ----- Custom app actions -----
-        private void OnAddAppClick(object sender, RoutedEventArgs e)
+        private void OnAddAppClick(object sender, RoutedEventArgs e) => AddCustomApp(null, null);
+
+        private void AddCustomApp(string process, string displayName)
         {
             if (_onAddCustomApp == null) return;
-            var dlg = new AddCustomAppWindow(_allItems.Select(i => i.App.Process).ToList());
+            var dlg = new AddCustomAppWindow(_allItems.SelectMany(i => i.Processes).ToList());
+            if (process != null) dlg.Prefill(process, displayName);
             if (dlg.ShowDialog() == true && dlg.Result != null)
             {
                 _onAddCustomApp(dlg.Result);
@@ -477,7 +616,7 @@ namespace geetRPCS.UI.Modern
                 string.Format(LanguageManager.Current.DialogDeleteAppMessage ?? "Delete custom app '{0}'?", vm.Name),
                 LanguageManager.Current.DialogDeleteAppTitle ?? "Delete custom app"))
             {
-                _onRemoveCustomApp(vm.App.Process);
+                foreach (var proc in vm.Processes) _onRemoveCustomApp(proc);
                 DataReloadRequested?.Invoke(this, EventArgs.Empty);
                 MessageDialog.ShowInfo(
                     string.Format(LanguageManager.Current.MsgAppRemoved ?? "Custom app '{0}' removed.", vm.Name),
@@ -493,7 +632,19 @@ namespace geetRPCS.UI.Modern
 
     }
 
-    /// <summary>One row in the app list. Writes through to the app coordinator on every change.</summary>
+    /// <summary>A program found by the PC scan that is not in the app list.</summary>
+    internal sealed class SuggestionItem
+    {
+        public SuggestionItem(DetectedProgram program) { Program = program; }
+        public DetectedProgram Program { get; }
+        public string Name => AppScanner.FriendlyName(Program);
+        public string ProcessText => Program.ExeName + ".exe";
+        public string AddLabel => LanguageManager.Current.ManageSuggestionAdd ?? "Add";
+    }
+
+    /// <summary>One row in the app list: one product, possibly several
+    /// executables (FL / FL64). Toggles and override edits apply to every
+    /// executable in the group. Writes through to the app coordinator on every change.</summary>
     internal sealed class AppItemViewModel : INotifyPropertyChanged
     {
         private readonly Action<string, bool> _onToggled;
@@ -505,7 +656,9 @@ namespace geetRPCS.UI.Modern
         private bool _isCustomApp;
         private bool _isExpanded;
         private readonly string _searchKey;
+        private DetectedProgram _detected;
 
+        /// <summary>Single-entry row (kept for callers with one AppConfig).</summary>
         public AppItemViewModel(
             AppConfig app,
             bool isEnabled,
@@ -513,13 +666,29 @@ namespace geetRPCS.UI.Modern
             bool isCustomApp,
             Action<string, bool> onToggled,
             Action<string, AppOverrideConfig> onOverrideChanged)
+            : this(new[] { app }, isEnabled ? null : new HashSet<string>(StringComparer.OrdinalIgnoreCase) { app.Process },
+                   overrides, isCustomApp, onToggled, onOverrideChanged)
         {
-            App = app;
-            _isEnabled = isEnabled;
+        }
+
+        /// <summary>A product row. It counts as enabled while any of its
+        /// executables is enabled (that one still shows on Discord).</summary>
+        public AppItemViewModel(
+            IReadOnlyList<AppConfig> entries,
+            HashSet<string> disabledApps,
+            Dictionary<string, AppOverrideConfig> overrides,
+            bool isCustomApp,
+            Action<string, bool> onToggled,
+            Action<string, AppOverrideConfig> onOverrideChanged)
+        {
+            if (entries == null || entries.Count == 0) throw new ArgumentException("A row needs at least one app entry.", nameof(entries));
+            Entries = entries;
+            Processes = entries.Select(e => e.Process).ToList();
+            _isEnabled = Processes.Any(p => disabledApps == null || !disabledApps.Contains(p));
             _isCustomApp = isCustomApp;
             _onToggled = onToggled;
             _onOverrideChanged = onOverrideChanged;
-            _searchKey = (app.AppName + " " + app.Process).ToLowerInvariant();
+            _searchKey = (App.AppName + " " + string.Join(" ", Processes)).ToLowerInvariant();
 
             DetailsLabel = LanguageManager.Current.LabelDetails ?? "Details";
             StateLabel = LanguageManager.Current.LabelState ?? "State";
@@ -536,8 +705,20 @@ namespace geetRPCS.UI.Modern
             ClientIdError = LanguageManager.Current.ErrorInvalidAppId
                 ?? "Application ID must be 17-20 digits (numbers only).";
 
-            if (overrides != null && overrides.TryGetValue(app.Process, out var ov))
-                ApplyOverride(ov);
+            var ov = FindOverride(overrides);
+            if (ov != null) ApplyOverride(ov);
+        }
+
+        /// <summary>The override to show for this product: the first executable
+        /// in the group that has one. Checking every process (not only the
+        /// first entry) keeps an existing override on, say, FL visible when the
+        /// row is listed under FL64.</summary>
+        internal AppOverrideConfig FindOverride(Dictionary<string, AppOverrideConfig> overrides)
+        {
+            if (overrides == null) return null;
+            foreach (var p in Processes)
+                if (overrides.TryGetValue(p, out var ov) && ov != null) return ov;
+            return null;
         }
 
         private void ApplyOverride(AppOverrideConfig ov)
@@ -564,9 +745,27 @@ namespace geetRPCS.UI.Modern
             }
         }
 
-        public AppConfig App { get; }
+        /// <summary>The apps.json (or custom) entries of this product, in file order.</summary>
+        public IReadOnlyList<AppConfig> Entries { get; }
+        /// <summary>The first entry: name and defaults of the row.</summary>
+        public AppConfig App => Entries[0];
+        public IReadOnlyList<string> Processes { get; }
         public string Name => App.AppName;
-        public string ProcessText => App.Process + ".exe";
+        public string ProcessText => string.Join(", ", Processes.Select(p => p + ".exe"));
+
+        /// <summary>True when the last PC scan found one of this product's executables.</summary>
+        public bool IsDetected => _detected != null;
+        public string DetectedLabel => _detected == null ? ""
+            : _detected.IsRunning ? (LanguageManager.Current.ManageDetectedRunning ?? "Running")
+            : (LanguageManager.Current.ManageDetectedInstalled ?? "On this PC");
+
+        internal void SetDetection(DetectedProgram program)
+        {
+            if (ReferenceEquals(_detected, program)) return;
+            _detected = program;
+            OnPropertyChanged(nameof(IsDetected));
+            OnPropertyChanged(nameof(DetectedLabel));
+        }
         internal string SearchKey => _searchKey;
         public string DetailsLabel { get; }
         public string StateLabel { get; }
@@ -597,7 +796,7 @@ namespace geetRPCS.UI.Modern
                 {
                     _isEnabled = value;
                     OnPropertyChanged(nameof(IsEnabled));
-                    _onToggled?.Invoke(App.Process, value);
+                    foreach (var p in Processes) _onToggled?.Invoke(p, value);
                 }
             }
         }
@@ -764,8 +963,13 @@ namespace geetRPCS.UI.Modern
         private static string NullIfEmpty(string s)
             => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
+        /// <summary>Writes the same override to every executable of the product
+        /// (null removes them all), so FL and FL64 always show the same presence.</summary>
         private void RaiseOverrideChanged()
-            => _onOverrideChanged?.Invoke(App.Process, BuildOverride());
+        {
+            var ov = BuildOverride();
+            foreach (var p in Processes) _onOverrideChanged?.Invoke(p, ov);
+        }
 
         /// <summary>Syncs enable/override/custom state from the coordinator in place
         /// (same app list). Raises change notifications but does NOT fire the
@@ -773,13 +977,12 @@ namespace geetRPCS.UI.Modern
         internal void RefreshState(HashSet<string> disabledApps, Dictionary<string, AppOverrideConfig> overrides,
             HashSet<string> customProcesses)
         {
-            bool enabled = disabledApps == null || !disabledApps.Contains(App.Process);
+            bool enabled = Processes.Any(p => disabledApps == null || !disabledApps.Contains(p));
             if (_isEnabled != enabled) { _isEnabled = enabled; OnPropertyChanged(nameof(IsEnabled)); }
-            bool custom = customProcesses != null && customProcesses.Contains(App.Process);
+            bool custom = customProcesses != null && Processes.Any(customProcesses.Contains);
             if (_isCustomApp != custom) { _isCustomApp = custom; OnPropertyChanged(nameof(IsCustomApp)); }
 
-            AppOverrideConfig ov = null;
-            overrides?.TryGetValue(App.Process, out ov);
+            AppOverrideConfig ov = FindOverride(overrides);
             string details = ov?.Details ?? "", state = ov?.State ?? "",
                    largeKey = ov?.LargeKey ?? "", largeText = ov?.LargeText ?? "", clientId = ov?.ClientId ?? "";
             bool? timestamps = ov?.ShowTimestamps;

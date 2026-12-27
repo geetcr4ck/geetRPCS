@@ -279,5 +279,15 @@
   "guide_link_releases": "🚀 Releases",
   "guide_link_app_id_doc": "🆔 Custom App ID Tutorial"
 ,
-  "presence_appid_section": "Discord Application ID (advanced)"
+  "presence_appid_section": "Discord Application ID (advanced)",
+  "manage_scan_pc": "Sök igenom datorn",
+  "manage_scanning": "Söker…",
+  "manage_scan_hint": "Hittar vilka appar i listan som finns på den här datorn (appar som körs, genvägar i Start-menyn, installerade program). Körs bara när du klickar, och inget lämnar din dator.",
+  "manage_filter_all": "Alla",
+  "manage_filter_detected": "Hittade",
+  "manage_detected_running": "Körs",
+  "manage_detected_installed": "På den här datorn",
+  "manage_suggestions": "Förslag ({0})",
+  "manage_suggestions_hint": "Program på den här datorn som inte finns i listan än. Lägg till ett som egen app.",
+  "manage_suggestion_add": "Lägg till"
 }

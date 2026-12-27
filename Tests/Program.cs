@@ -564,6 +564,126 @@ namespace Tests
                 Console.WriteLine("      " + ex);
             }
 
+            Console.WriteLine("Presence state line + Mouse Energy:");
+            Check("state and energy joined with ' | '", PresenceBuilder.AppendEnergyState("Coding", "Focused") == "Coding | Focused");
+            Check("empty state shows the energy label alone (no dangling ' | ')",
+                PresenceBuilder.AppendEnergyState("", "Focused") == "Focused"
+                && PresenceBuilder.AppendEnergyState("  ", "Focused") == "Focused"
+                && PresenceBuilder.AppendEnergyState(null, "Focused") == "Focused");
+            Check("no energy label leaves the state untouched",
+                PresenceBuilder.AppendEnergyState("Coding", null) == "Coding" && PresenceBuilder.AppendEnergyState("", "") == "");
+
+            Console.WriteLine("ManageAppsWindow groups executables by product:");
+            try
+            {
+                var groupApps = new List<AppConfig>
+                {
+                    new AppConfig { Process = "FL64", AppName = "FL Studio", ClientId = "1433700335863726183" },
+                    new AppConfig { Process = "FL", AppName = "FL Studio", ClientId = "1433700335863726183" },
+                    new AppConfig { Process = "notepad", AppName = "Notepad", ClientId = "1433700335863726183" },
+                    new AppConfig { Process = "myfl", AppName = "FL Studio", ClientId = "1433700335863726183" },
+                };
+                var custom = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "myfl" };
+                var groups = ManageAppsWindow.GroupByProduct(groupApps, custom);
+                Check("one group per product, custom apps kept apart", groups.Count == 3);
+                Check("executables of a product grouped in file order",
+                    groups.Any(g => g.Select(a => a.Process).SequenceEqual(new[] { "FL64", "FL" })));
+
+                var toggles = new List<(string Proc, bool Enabled)>();
+                var written = new List<(string Proc, AppOverrideConfig Ov)>();
+                // The override exists only on FL, the SECOND executable of the group.
+                var groupOverrides = new Dictionary<string, AppOverrideConfig>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["FL"] = new AppOverrideConfig { Details = "mixing", State = "track 3" }
+                };
+                WpfHost.EnsureInitialized();
+                var gwin = new ManageAppsWindow(groupApps, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "FL64" },
+                    groupOverrides, custom,
+                    (proc, on) => toggles.Add((proc, on)), (proc, ov) => written.Add((proc, ov)),
+                    _ => { }, _ => { });
+                Check("one row per product", gwin.Items.Count == 3);
+                var fl = gwin.Items.First(i => !i.IsCustomApp && i.Processes.Contains("FL64"));
+                Check("row lists every executable", fl.Processes.Count == 2 && fl.ProcessText == "FL64.exe, FL.exe");
+                Check("row is on while any executable is on", fl.IsEnabled);
+                Check("override on the second executable is shown", fl.Details == "mixing" && fl.State == "track 3");
+
+                fl.IsEnabled = false;
+                Check("toggling a product toggles every executable",
+                    toggles.Count == 2 && toggles.All(t => !t.Enabled)
+                    && toggles.Select(t => t.Proc).OrderBy(x => x).SequenceEqual(new[] { "FL", "FL64" }));
+
+                fl.Details = "mastering";
+                Check("an edit is written to every executable",
+                    written.Count == 2 && written.All(w => w.Ov?.Details == "mastering" && w.Ov?.State == "track 3"));
+                written.Clear();
+                fl.ResetOverride();
+                Check("reset removes the override from every executable",
+                    written.Count == 2 && written.All(w => w.Ov == null));
+
+                // Optional PC scan: the full list stays the default; Detected is opt-in.
+                Check("full list shown before any scan", gwin.VisibleCount == 3);
+                gwin.ApplyScan(new List<DetectedProgram>
+                {
+                    new DetectedProgram { ExeName = "FL", DisplayName = "FL Studio", IsRunning = true, Source = ProgramSource.Running },
+                    new DetectedProgram { ExeName = "gimp-2.10", DisplayName = "GIMP", Source = ProgramSource.StartMenu },
+                    new DetectedProgram { ExeName = "somecomponent", DisplayName = "Component", Source = ProgramSource.Installed },
+                });
+                Check("scan marks the product whose second executable runs", fl.IsDetected && fl.DetectedLabel.Length > 0);
+                Check("scan leaves the All view in place until Detected is chosen", gwin.VisibleCount == 3);
+                gwin.FilterDetected.IsChecked = true;
+                Check("Detected shows only products found on this PC", gwin.VisibleCount == 1);
+                gwin.FilterAll.IsChecked = true;
+                Check("All shows the full list again", gwin.VisibleCount == 3);
+                Check("unlisted Start menu program offered as a suggestion",
+                    gwin.Suggestions.Count == 1 && gwin.Suggestions[0].Program.ExeName == "gimp-2.10");
+                gwin.Close();
+            }
+            catch (Exception ex)
+            {
+                Check("ManageAppsWindow grouping test ran without exception", false);
+                Console.WriteLine("      " + ex);
+            }
+
+            Console.WriteLine("PC scan matching (AppScanner, pure parts):");
+            {
+                var merged = AppScanner.Merge(new[]
+                {
+                    new DetectedProgram { ExeName = "Code", DisplayName = "Code.exe", Source = ProgramSource.Installed },
+                    new DetectedProgram { ExeName = "code", DisplayName = "Visual Studio Code", IsRunning = true, Source = ProgramSource.StartMenu },
+                    new DetectedProgram { ExeName = "python", DisplayName = "Orange Data Mining", Source = ProgramSource.StartMenu },
+                    new DetectedProgram { ExeName = "python", DisplayName = "Some Script", Source = ProgramSource.StartMenu },
+                });
+                var code = merged.First(p => p.ExeName.Equals("code", StringComparison.OrdinalIgnoreCase));
+                Check("duplicates of one exe merged, running kept, best label kept",
+                    merged.Count(p => p.ExeName.Equals("code", StringComparison.OrdinalIgnoreCase)) == 1
+                    && code.IsRunning && code.DisplayName == "Visual Studio Code");
+                Check("each named shortcut of a generic host kept", merged.Count(p => p.DisplayName == "Orange Data Mining" || p.DisplayName == "Some Script") == 2);
+
+                var orange = new AppConfig { Process = "python", AppName = "Orange Data Mining" };
+                Check("generic host matches only its own product",
+                    AppScanner.Matches(orange, new DetectedProgram { ExeName = "python", DisplayName = "Orange Data Mining" })
+                    && !AppScanner.Matches(orange, new DetectedProgram { ExeName = "python", DisplayName = "Some Script" }));
+                Check("match modes follow TaskbarWatcher",
+                    AppScanner.Matches(new AppConfig { Process = "Godot_v", ProcessMatchMode = "StartsWith" },
+                        new DetectedProgram { ExeName = "Godot_v4.3-stable_win64" })
+                    && !AppScanner.Matches(new AppConfig { Process = "code" }, new DetectedProgram { ExeName = "codex" }));
+                Check("FindMatch prefers a running executable",
+                    AppScanner.FindMatch(new[] { new AppConfig { Process = "FL64" }, new AppConfig { Process = "FL" } },
+                        new List<DetectedProgram>
+                        {
+                            new DetectedProgram { ExeName = "FL64" },
+                            new DetectedProgram { ExeName = "FL", IsRunning = true },
+                        })?.ExeName == "FL");
+                Check("FindMatch returns null when nothing matches",
+                    AppScanner.FindMatch(new[] { new AppConfig { Process = "zzz" } }, merged) == null);
+                Check("uninstallers and updaters are noise",
+                    AppScanner.IsNoise(new DetectedProgram { ExeName = "unins000" })
+                    && AppScanner.IsNoise(new DetectedProgram { ExeName = "Update", DisplayName = "Discord" })
+                    && !AppScanner.IsNoise(new DetectedProgram { ExeName = "obs64", DisplayName = "OBS Studio" }));
+                Check("CleanPath strips quotes and icon index",
+                    AppScanner.CleanPath("\"C:\\Apps\\x.exe\",0") == @"C:\Apps\x.exe" && AppScanner.CleanPath("  ") == null);
+            }
+
             Console.WriteLine("ManageAppsWindow search box diagnostics:");
             // The search TextBox must accept keyboard focus and hit-testing when
             // shown under the WinForms pump (user report: could not type).

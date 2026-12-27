@@ -4,6 +4,24 @@ All notable changes to **geetRPCS**, newest first. Entries before v1.3.4 are con
 
 ---
 
+## Unreleased
+
+### Added ✨
+
+- `[FEAT]` **One Row per Product in Manage Apps** – `apps.json` entries that share an app name (`FL` / `FL64`, `UnrealEditor` / `UE4Editor`, …) are listed once, with every executable shown under the name. Toggling a row enables or disables all of its executables, and an override edit or reset is written to each of them. The editor shows an existing override from **any** executable of the group, so an override saved on `FL` stays visible on a row listed under `FL64`. Custom apps never merge with built-in entries.
+- `[FEAT]` **Optional Scan PC Filter** – A **Scan PC** button in Manage Apps looks for listed apps on this PC (windowed running processes, Start menu shortcuts, Uninstall/App Paths registry entries) and marks them *Running* or *On this PC*. It only runs on click, never at startup. After a scan an **All / Detected** filter becomes available; **All** stays the default before scanning, so portable and Store/UWP apps never disappear. An opt-in **Suggestions** list offers unlisted programs, each with an **Add** button that opens Add Custom App prefilled. The scan stays local (see `PRIVACY.md` §1.5).
+- `[TEST]` **Grouping, Scan and Separator Tests** – Override found on a non-primary executable, toggle/edit/reset applied to every executable, All/Detected filtering on a real window, scanner merge/match/noise rules, and the empty-state separator.
+
+### Fixed 🐛
+
+- `[FIX]` **Dangling ` | ` With an Empty State** – When the state line is empty (Custom Rich Presence or a per-app override) and Mouse Energy is on, the presence now shows the energy label alone instead of ` | Focused`.
+
+### Changed 🔄
+
+- `[DOC]` **New Manage Apps Strings** – 10 new keys (`manage_scan_pc`, `manage_filter_detected`, `manage_suggestions`, …) in `Models/Language.cs`, `en.json`, `template.json` and all other language files, translated where possible with English fallbacks elsewhere.
+
+---
+
 ## v1.4.4 — Miro Support
 
 This update adds **Miro** to the app database so the collaborative whiteboard is detected and surfaces a Rich Presence with a custom icon and 18 new witty status lines. The data-driven model keeps the change to two JSON files (no code) and bumps both database versions to keep the in-app updater in sync.

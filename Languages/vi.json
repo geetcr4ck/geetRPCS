@@ -279,5 +279,15 @@
   "guide_link_releases": "🚀 Releases",
   "guide_link_app_id_doc": "🆔 Custom App ID Tutorial"
 ,
-  "presence_appid_section": "Discord Application ID (advanced)"
+  "presence_appid_section": "Discord Application ID (advanced)",
+  "manage_scan_pc": "Quét PC",
+  "manage_scanning": "Đang quét…",
+  "manage_scan_hint": "Tìm các ứng dụng trong danh sách có trên PC này (ứng dụng đang chạy, lối tắt trong menu Start, chương trình đã cài). Chỉ chạy khi bạn bấm và không có gì rời khỏi PC của bạn.",
+  "manage_filter_all": "Tất cả",
+  "manage_filter_detected": "Đã phát hiện",
+  "manage_detected_running": "Đang chạy",
+  "manage_detected_installed": "Có trên PC này",
+  "manage_suggestions": "Gợi ý ({0})",
+  "manage_suggestions_hint": "Các chương trình trên PC này chưa có trong danh sách. Thêm một chương trình làm ứng dụng tùy chỉnh.",
+  "manage_suggestion_add": "Thêm"
 }

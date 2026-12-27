@@ -493,6 +493,26 @@ namespace geetRPCS.Models
         public string ManageCustomBadge { get; set; }
         [JsonPropertyName("manage_delete_app")]
         public string ManageDeleteApp { get; set; }
+        [JsonPropertyName("manage_scan_pc")]
+        public string ManageScanPc { get; set; }
+        [JsonPropertyName("manage_scanning")]
+        public string ManageScanning { get; set; }
+        [JsonPropertyName("manage_scan_hint")]
+        public string ManageScanHint { get; set; }
+        [JsonPropertyName("manage_filter_all")]
+        public string ManageFilterAll { get; set; }
+        [JsonPropertyName("manage_filter_detected")]
+        public string ManageFilterDetected { get; set; }
+        [JsonPropertyName("manage_detected_running")]
+        public string ManageDetectedRunning { get; set; }
+        [JsonPropertyName("manage_detected_installed")]
+        public string ManageDetectedInstalled { get; set; }
+        [JsonPropertyName("manage_suggestions")]
+        public string ManageSuggestions { get; set; }
+        [JsonPropertyName("manage_suggestions_hint")]
+        public string ManageSuggestionsHint { get; set; }
+        [JsonPropertyName("manage_suggestion_add")]
+        public string ManageSuggestionAdd { get; set; }
         [JsonPropertyName("dialog_delete_app_title")]
         public string DialogDeleteAppTitle { get; set; }
         [JsonPropertyName("dialog_delete_app_message")]

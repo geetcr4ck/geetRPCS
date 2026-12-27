@@ -4,6 +4,9 @@
     Search filter, enable/disable per app, full per-app presence override
     editor (Details/State, large image, Application ID, elapsed time,
     buttons) and an Add Custom App flow — no JSON editing needed.
+    One row per product (FL / FL64 together). "Scan PC" is optional and only
+    runs on click: it enables the All / Detected filter and an opt-in list of
+    suggestions; the full list stays the default view.
 -->
 <Window x:Class="geetRPCS.UI.Modern.ManageAppsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -22,6 +25,7 @@
     </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
@@ -45,11 +49,61 @@
                 <Button x:Name="AddAppButton" Grid.Column="1" Margin="8,0,0,0" Height="32" Padding="12,0"
                         Click="OnAddAppClick" />
             </Grid>
-            <TextBlock x:Name="CountText" Margin="0,6,0,0" FontSize="12"
-                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+            <!-- Optional PC scan: nothing is scanned until the user clicks. -->
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="ScanButton" Height="30" Padding="12,0" Click="OnScanClick" />
+                <StackPanel x:Name="FilterPanel" Grid.Column="1" Orientation="Horizontal" Margin="16,0,0,0"
+                            VerticalAlignment="Center" IsEnabled="False">
+                    <RadioButton x:Name="FilterAll" GroupName="ManageAppsFilter" IsChecked="True" MinWidth="0"
+                                 Margin="0,0,16,0" Checked="OnFilterChanged" />
+                    <RadioButton x:Name="FilterDetected" GroupName="ManageAppsFilter" MinWidth="0"
+                                 Checked="OnFilterChanged" />
+                </StackPanel>
+            </Grid>
+            <Grid Margin="0,6,0,0">
+                <TextBlock x:Name="CountText" FontSize="12" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                <ToggleButton x:Name="SuggestionsToggle" HorizontalAlignment="Right" Padding="10,2" FontSize="12"
+                              Visibility="Collapsed" Checked="OnSuggestionsToggled" Unchecked="OnSuggestionsToggled" />
+            </Grid>
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="12,0,12,16"
+        <!-- Opt-in suggestions: programs found by the scan that are not listed yet. -->
+        <Border x:Name="SuggestionsPanel" Grid.Row="1" Margin="16,0,16,8" Padding="10,8" CornerRadius="6"
+                Visibility="Collapsed" Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+            <StackPanel>
+                <TextBlock x:Name="SuggestionsHint" FontSize="11" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                <ScrollViewer MaxHeight="180" Margin="0,6,0,0" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="SuggestionsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        <TextBlock Text="{Binding ProcessText}" FontSize="11" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Margin="8,0,0,0" Padding="10,2" FontSize="12"
+                                            Content="{Binding AddLabel}" Click="OnAddSuggestionClick" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="12,0,12,16"
                       CanContentScroll="True">
             <!-- Virtualized: with ~100 apps the un-virtualized ItemsControl realized
                  every row's Expander + editor fields at once, hitching the UI for
@@ -85,15 +139,28 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Orientation="Horizontal">
-                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" />
-                                        <!-- CUSTOM badge shown only on user-added apps -->
-                                        <Border Visibility="{Binding IsCustomApp, Converter={StaticResource BoolToVisibility}}"
-                                                Margin="8,0,0,0" Padding="6,1" CornerRadius="4"
-                                                Background="{DynamicResource AccentFillColorDefaultBrush}">
-                                            <TextBlock Text="{Binding CustomBadge}" FontSize="10"
-                                                       Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                                        </Border>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" />
+                                            <!-- CUSTOM badge shown only on user-added apps -->
+                                            <Border Visibility="{Binding IsCustomApp, Converter={StaticResource BoolToVisibility}}"
+                                                    Margin="8,0,0,0" Padding="6,1" CornerRadius="4"
+                                                    Background="{DynamicResource AccentFillColorDefaultBrush}">
+                                                <TextBlock Text="{Binding CustomBadge}" FontSize="10"
+                                                           Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                            </Border>
+                                            <!-- Shown after a PC scan found this product -->
+                                            <Border Visibility="{Binding IsDetected, Converter={StaticResource BoolToVisibility}}"
+                                                    Margin="8,0,0,0" Padding="6,1" CornerRadius="4"
+                                                    Background="{DynamicResource SubtleFillColorTertiaryBrush}">
+                                                <TextBlock Text="{Binding DetectedLabel}" FontSize="10"
+                                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <!-- Every executable of the product (FL.exe, FL64.exe) -->
+                                        <TextBlock Text="{Binding ProcessText}" Margin="0,2,0,0" FontSize="11"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
                                     </StackPanel>
                                     <Button Grid.Column="1" Margin="12,0,0,0" Padding="10,3" FontSize="12"
                                             Content="{Binding DeleteLabel}"

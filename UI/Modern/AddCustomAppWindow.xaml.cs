@@ -114,6 +114,15 @@ namespace geetRPCS.UI.Modern
             };
         }
 
+        /// <summary>Fills in a program found by the Manage Apps PC scan (the
+        /// user still reviews and confirms with Add).</summary>
+        internal void Prefill(string process, string displayName)
+        {
+            ProcessBox.Text = process ?? "";
+            NameBox.Text = displayName ?? "";
+            Validate();
+        }
+
         private (bool ValidProcess, bool ValidButtons, bool ValidClientId) Validate()
         {
             string proc = NormalizeProcess(ProcessBox.Text);

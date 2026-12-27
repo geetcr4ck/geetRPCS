@@ -279,5 +279,15 @@
   "guide_link_releases": "🚀 Releases",
   "guide_link_app_id_doc": "🆔 Custom App ID Tutorial"
 ,
-  "presence_appid_section": "Discord Application ID (advanced)"
+  "presence_appid_section": "Discord Application ID (advanced)",
+  "manage_scan_pc": "Сканировать ПК",
+  "manage_scanning": "Сканирование…",
+  "manage_scan_hint": "Находит, какие приложения из списка есть на этом ПК (запущенные приложения, ярлыки меню «Пуск», установленные программы). Запускается только по нажатию, и ничего не покидает ваш ПК.",
+  "manage_filter_all": "Все",
+  "manage_filter_detected": "Найденные",
+  "manage_detected_running": "Запущено",
+  "manage_detected_installed": "На этом ПК",
+  "manage_suggestions": "Предложения ({0})",
+  "manage_suggestions_hint": "Программы на этом ПК, которых ещё нет в списке. Добавьте любую как своё приложение.",
+  "manage_suggestion_add": "Добавить"
 }

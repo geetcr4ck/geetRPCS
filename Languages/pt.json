@@ -279,5 +279,15 @@
   "guide_link_releases": "🚀 Releases",
   "guide_link_app_id_doc": "🆔 Custom App ID Tutorial"
 ,
-  "presence_appid_section": "Discord Application ID (advanced)"
+  "presence_appid_section": "Discord Application ID (advanced)",
+  "manage_scan_pc": "Verificar PC",
+  "manage_scanning": "Verificando…",
+  "manage_scan_hint": "Encontra quais apps da lista estão neste PC (apps em execução, atalhos do menu Iniciar, programas instalados). Só é executado quando você clica, e nada sai do seu PC.",
+  "manage_filter_all": "Todos",
+  "manage_filter_detected": "Detectados",
+  "manage_detected_running": "Em execução",
+  "manage_detected_installed": "Neste PC",
+  "manage_suggestions": "Sugestões ({0})",
+  "manage_suggestions_hint": "Programas neste PC que ainda não estão na lista. Adicione um como app personalizado.",
+  "manage_suggestion_add": "Adicionar"
 }

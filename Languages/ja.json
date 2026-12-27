@@ -279,5 +279,15 @@
   "guide_link_releases": "🚀 Releases",
   "guide_link_app_id_doc": "🆔 Custom App ID Tutorial"
 ,
-  "presence_appid_section": "Discord Application ID (advanced)"
+  "presence_appid_section": "Discord Application ID (advanced)",
+  "manage_scan_pc": "PCをスキャン",
+  "manage_scanning": "スキャン中…",
+  "manage_scan_hint": "一覧のアプリのうち、このPCにあるものを探します（実行中のアプリ、スタートメニューのショートカット、インストール済みのプログラム）。クリックしたときだけ実行され、PCの外には何も送信されません。",
+  "manage_filter_all": "すべて",
+  "manage_filter_detected": "検出済み",
+  "manage_detected_running": "実行中",
+  "manage_detected_installed": "このPCにあり",
+  "manage_suggestions": "候補 ({0})",
+  "manage_suggestions_hint": "このPCにあって、まだ一覧にないプログラムです。カスタムアプリとして追加できます。",
+  "manage_suggestion_add": "追加"
 }

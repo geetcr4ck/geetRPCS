@@ -42,7 +42,7 @@ namespace geetRPCS.Services
         {
             string details = string.IsNullOrWhiteSpace(Config.Discord?.Details) ? LanguageManager.Current.Idling : Config.Discord.Details;
             string state = string.IsNullOrWhiteSpace(Config.Discord?.State) ? LanguageManager.Current.Ready : Config.Discord.State;
-            if (!string.IsNullOrEmpty(energyState)) state = $"{state} | {energyState}";
+            state = AppendEnergyState(state, energyState);
             var presence = new RichPresence
             {
                 Details = details,
@@ -54,12 +54,22 @@ namespace geetRPCS.Services
             return presence;
         }
 
+        /// <summary>Joins the state line and the Mouse Energy label with " | ".
+        /// An empty state is allowed (Custom Rich Presence or a per-app
+        /// override can leave it blank): the energy label then stands alone
+        /// instead of showing a dangling " | ".</summary>
+        internal static string AppendEnergyState(string state, string energyState)
+        {
+            if (string.IsNullOrEmpty(energyState)) return state;
+            return string.IsNullOrWhiteSpace(state) ? energyState : $"{state} | {energyState}";
+        }
+
         /// <summary>Builds the active presence for a detected application.</summary>
         public RichPresence BuildAppPresence(string processName, IntPtr hWnd, DateTime started, string energyState = null)
         {
             string details = ReplacePlaceholders(GetCustomDetailsForApp(processName), processName, hWnd);
             string state = ReplacePlaceholders(GetCustomStateForApp(processName), processName, hWnd);
-            if (!string.IsNullOrEmpty(energyState)) state = $"{state} | {energyState}";
+            state = AppendEnergyState(state, energyState);
 
             var presence = new RichPresence
             {

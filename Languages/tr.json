@@ -279,5 +279,15 @@
   "guide_link_releases": "🚀 Releases",
   "guide_link_app_id_doc": "🆔 Custom App ID Tutorial"
 ,
-  "presence_appid_section": "Discord Application ID (advanced)"
+  "presence_appid_section": "Discord Application ID (advanced)",
+  "manage_scan_pc": "Bilgisayarı tara",
+  "manage_scanning": "Taranıyor…",
+  "manage_scan_hint": "Listedeki uygulamalardan hangilerinin bu bilgisayarda olduğunu bulur (çalışan uygulamalar, Başlat menüsü kısayolları, yüklü programlar). Yalnızca tıkladığınızda çalışır ve bilgisayarınızdan hiçbir şey çıkmaz.",
+  "manage_filter_all": "Tümü",
+  "manage_filter_detected": "Bulunanlar",
+  "manage_detected_running": "Çalışıyor",
+  "manage_detected_installed": "Bu bilgisayarda",
+  "manage_suggestions": "Öneriler ({0})",
+  "manage_suggestions_hint": "Bu bilgisayarda olup henüz listede olmayan programlar. Birini özel uygulama olarak ekleyin.",
+  "manage_suggestion_add": "Ekle"
 }

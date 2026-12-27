@@ -279,5 +279,15 @@
   "guide_link_releases": "🚀 Releases",
   "guide_link_app_id_doc": "🆔 Custom App ID Tutorial"
 ,
-  "presence_appid_section": "Discord Application ID (advanced)"
+  "presence_appid_section": "Discord Application ID (advanced)",
+  "manage_scan_pc": "Imbas PC",
+  "manage_scanning": "Mengimbas…",
+  "manage_scan_hint": "Mencari aplikasi dalam senarai yang ada pada PC ini (aplikasi yang berjalan, pintasan menu Mula, program yang dipasang). Hanya berjalan apabila anda mengkliknya, dan tiada apa-apa yang keluar dari PC anda.",
+  "manage_filter_all": "Semua",
+  "manage_filter_detected": "Dikesan",
+  "manage_detected_running": "Sedang berjalan",
+  "manage_detected_installed": "Pada PC ini",
+  "manage_suggestions": "Cadangan ({0})",
+  "manage_suggestions_hint": "Program pada PC ini yang belum ada dalam senarai. Tambah satu sebagai aplikasi tersuai.",
+  "manage_suggestion_add": "Tambah"
 }
