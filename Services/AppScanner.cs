@@ -107,9 +107,9 @@ namespace geetRPCS.Services
         // ------------------------------------------------------------------
 
         /// <summary>One entry per exe name: running wins, and the label of the
-        /// most trustworthy source is kept. Named candidates of generic hosts
-        /// (several shortcuts launching python.exe) are kept separately so each
-        /// can still match its own product.</summary>
+        /// most trustworthy source is kept. Generic hosts are not merged: each
+        /// named candidate (several shortcuts launching python.exe) is kept on
+        /// its own so it can match its own product; unnamed ones are dropped.</summary>
         internal static List<DetectedProgram> Merge(IEnumerable<DetectedProgram> found)
         {
             var all = (found ?? Enumerable.Empty<DetectedProgram>())
@@ -117,6 +117,7 @@ namespace geetRPCS.Services
             var byExe = new Dictionary<string, DetectedProgram>(StringComparer.OrdinalIgnoreCase);
             foreach (var p in all)
             {
+                if (GenericHosts.Contains(p.ExeName)) continue; // kept per shortcut below
                 if (!byExe.TryGetValue(p.ExeName, out var cur))
                 {
                     byExe[p.ExeName] = new DetectedProgram

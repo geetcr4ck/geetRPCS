@@ -574,7 +574,9 @@ namespace geetRPCS.UI.Modern
 
         private void OnFilterChanged(object sender, RoutedEventArgs e)
         {
-            if (_view != null && AppsList.ItemsSource != null) ApplyFilter();
+            // A deliberate click: filter now even if the rows are not attached
+            // yet (the view is the same object AppsList binds to).
+            if (_view != null) ApplyFilter();
         }
 
         private void OnSuggestionsToggled(object sender, RoutedEventArgs e) => UpdateSuggestionsPanel();
