@@ -46,7 +46,8 @@ class Program : ApplicationContext, IAppHost, ITrayShell
     private AppCoordinator? _coordinator;
     private UpdateOrchestrator? _updater;
     private TrayIconAnimator? _trayAnimator;
-    private GlobalHotkey? _hkPause, _hkPreview, _hkReload, _hkPrivate, _hkStats;
+    private readonly Dictionary<string, GlobalHotkey> _hotkeys = new Dictionary<string, GlobalHotkey>(StringComparer.OrdinalIgnoreCase);
+    private HotkeyManagerWindow? _hotkeyWindow;
     private UpdateChecker.GitHubRelease? _pendingUpdate;
     // Per-session Manage Apps open stats (logged as a summary at exit) so a
     // still-failing freeze report can be mapped from geetRPCS.log without
@@ -544,29 +545,107 @@ class Program : ApplicationContext, IAppHost, ITrayShell
         };
     }
 
+    // ----------------------------------------------------------------
+    // Global keyboard shortcuts (configurable: tray → Keyboard Shortcuts)
+    // ----------------------------------------------------------------
+    private Dictionary<string, Action> GetHotkeyActions() => new Dictionary<string, Action>(StringComparer.OrdinalIgnoreCase)
+    {
+        [HotkeyCatalog.Pause] = () => _coordinator!.TogglePause(),
+        [HotkeyCatalog.Private] = () => _coordinator!.TogglePrivateMode(),
+        [HotkeyCatalog.Preview] = TogglePreviewVisibility,
+        [HotkeyCatalog.Reload] = () => _coordinator!.ReloadConfig(),
+        [HotkeyCatalog.Stats] = () => _coordinator!.Stats.ShowToday(),
+        // Modal window: queue it so the hotkey's WndProc returns first.
+        [HotkeyCatalog.ManageApps] = () => _threadMarshaller.BeginInvoke(new Action(ToggleManageAppsVisibility)),
+    };
+
+    /// <summary>(Re)registers every bound shortcut from settings.json. Safe to
+    /// call repeatedly: the previous registrations are released first.</summary>
     private void RegisterHotkeys()
     {
-        try
+        UnregisterHotkeys();
+        var actions = GetHotkeyActions();
+        foreach (var kv in HotkeyCatalog.Resolve(SettingsService.Instance.GetHotkeys()))
         {
-            _hkPause = CreateHotkey(Keys.Control | Keys.Alt, Keys.P, () => _coordinator!.TogglePause(), "Pause");
-            _hkPreview = CreateHotkey(Keys.Control | Keys.Alt, Keys.V, TogglePreviewVisibility, "Preview");
-            _hkReload = CreateHotkey(Keys.Control | Keys.Alt, Keys.R, () => _coordinator!.ReloadConfig(), "Reload");
-            _hkPrivate = CreateHotkey(Keys.Control | Keys.Alt, Keys.H, () => _coordinator!.TogglePrivateMode(), "Private Mode");
-            _hkStats = CreateHotkey(Keys.Control | Keys.Alt, Keys.S, () => _coordinator!.Stats.ShowToday(), "Stats Today");
+            if (kv.Value is not HotkeyGesture gesture || !actions.TryGetValue(kv.Key, out var action)) continue;
+            try { _hotkeys[kv.Key] = CreateHotkey(gesture, action, kv.Key); }
+            catch (Exception ex) { Log($"Failed to register hotkey {kv.Key}: {ex.Message}"); }
         }
-        catch (Exception ex) { Log($"Failed to register hotkey: {ex.Message}"); }
     }
 
-    private GlobalHotkey CreateHotkey(Keys modifiers, Keys key, Action action, string name)
+    private void UnregisterHotkeys()
     {
-        var hk = new GlobalHotkey(modifiers, key);
+        foreach (var hk in _hotkeys.Values)
+        {
+            try { hk.Dispose(); } catch { }
+        }
+        _hotkeys.Clear();
+    }
+
+    /// <summary>Action ids whose shortcut Windows refused (owned by another program).</summary>
+    private List<string> FailedHotkeys() => _hotkeys.Where(kv => !kv.Value.IsRegistered).Select(kv => kv.Key).ToList();
+
+    private GlobalHotkey CreateHotkey(HotkeyGesture gesture, Action action, string name)
+    {
+        var hk = new GlobalHotkey(gesture);
         hk.HotkeyPressed += () =>
         {
-            System.Media.SystemSounds.Beep.Play();
-            _threadMarshaller.Invoke(action);
+            try
+            {
+                if (SettingsService.Instance.HotkeySound) System.Media.SystemSounds.Beep.Play();
+                _threadMarshaller.Invoke(action);
+            }
+            catch (Exception ex) { Log($"Shortcut {name} failed: {ex}", "ERROR", "Hotkeys"); }
         };
-        Log($"Hotkey registered: {name}");
+        Log(hk.IsRegistered
+            ? $"Hotkey registered: {name} ({gesture})"
+            : $"Hotkey {name} ({gesture}) is already used by another program", hk.IsRegistered ? "INFO" : "WARNING", "Hotkeys");
         return hk;
+    }
+
+    /// <summary>Tray → Keyboard Shortcuts. Our shortcuts are released while the
+    /// window is open so the recorder receives every combination (including the
+    /// ones we own) and the availability probe is accurate.</summary>
+    public void OpenHotkeyManager()
+    {
+        if (_hotkeyWindow != null) { _hotkeyWindow.Activate(); return; }
+        UnregisterHotkeys();
+        var win = new HotkeyManagerWindow(new HotkeyHost(this));
+        _hotkeyWindow = win;
+        try { win.ShowDialog(); }
+        finally
+        {
+            _hotkeyWindow = null;
+            RegisterHotkeys();
+            RebuildTrayMenuDeferred(); // shortcut hints in the menu
+            var failed = FailedHotkeys();
+            if (failed.Count > 0)
+                ShowBalloonTip(LanguageManager.Current.AppName,
+                    string.Format(LanguageManager.Current.HkBalloonFailed ?? "{0} shortcut(s) could not be registered because another program uses them.", failed.Count),
+                    ToolTipIcon.Warning);
+        }
+    }
+
+    private sealed class HotkeyHost : IHotkeyHost
+    {
+        private readonly Program _p;
+        public HotkeyHost(Program p) { _p = p; }
+        public Dictionary<string, string> Load() => SettingsService.Instance.GetHotkeys();
+        public void Save(Dictionary<string, string> map)
+        {
+            SettingsService.Instance.SetHotkeys(map);
+            _ = _p._coordinator?.SaveSettingsAsync();
+        }
+        public bool Sound
+        {
+            get => SettingsService.Instance.HotkeySound;
+            set { SettingsService.Instance.HotkeySound = value; _ = _p._coordinator?.SaveSettingsAsync(); }
+        }
+        public bool IsAvailable(HotkeyGesture gesture)
+        {
+            try { return GlobalHotkey.IsAvailable(gesture); }
+            catch { return true; } // never block saving on a probe failure
+        }
     }
 
     // ----------------------------------------------------------------
@@ -693,11 +772,7 @@ class Program : ApplicationContext, IAppHost, ITrayShell
             }
             catch (Exception ex) { Log($"Shutdown telemetry error: {ex.Message}"); }
 
-            _hkPause?.Dispose();
-            _hkPreview?.Dispose();
-            _hkReload?.Dispose();
-            _hkPrivate?.Dispose();
-            _hkStats?.Dispose();
+            UnregisterHotkeys();
 
             _updater?.Dispose();
             _trayAnimator?.Stop();

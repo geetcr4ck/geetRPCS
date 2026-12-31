@@ -245,6 +245,45 @@ namespace Tests
                 AppConfigManager.Apps.All(a => !a.Process.Equals("myapp", StringComparison.OrdinalIgnoreCase)));
             AppConfigManager.Reload(); // restore real state for anything later
 
+            Console.WriteLine("Keyboard shortcuts (HotkeyCatalog):");
+            {
+                var none = new Dictionary<string, string>();
+                var defaults = HotkeyCatalog.Resolve(none);
+                Check("all five original shortcuts on by default",
+                    new[] { "pause", "preview", "reload", "private", "stats" }.All(id => defaults[id].HasValue));
+                Check("pause defaults to Ctrl+Alt+P", defaults["pause"]?.ToString() == "Ctrl+Alt+P");
+                Check("manage-apps shortcut is off by default", !defaults["manage"].HasValue);
+                Check("defaults are all different",
+                    defaults.Values.Where(v => v.HasValue).Select(v => v.Value).Distinct().Count() == defaults.Values.Count(v => v.HasValue));
+                Check("parse/format round-trip",
+                    HotkeyCatalog.TryParse("control+shift+alt+f9", out var g1) && g1.ToString() == "Ctrl+Alt+Shift+F9");
+                Check("Num+ key parses", HotkeyCatalog.TryParse("Ctrl+Alt+Num+", out var g2) && g2.ToString() == "Ctrl+Alt+Num+");
+                Check("garbage does not parse", !HotkeyCatalog.TryParse("Ctrl+Banana", out _) && !HotkeyCatalog.TryParse("", out _));
+                HotkeyCatalog.TryParse("Shift+A", out var shiftA);
+                HotkeyCatalog.TryParse("Win+K", out var winK);
+                Check("Shift alone is rejected (would block typing)", HotkeyCatalog.Validate(shiftA) == HotkeyProblem.NeedsModifier);
+                Check("Win+key is allowed", HotkeyCatalog.Validate(winK) == HotkeyProblem.None);
+                Check("a bare modifier is not a key", HotkeyCatalog.Validate(new HotkeyGesture(HotkeyGesture.ModControl, 0x11)) == HotkeyProblem.UnsupportedKey);
+
+                var map = new Dictionary<string, string>();
+                HotkeyCatalog.Set(map, "pause", null);
+                Check("removing a default stores an empty entry", map.TryGetValue("pause", out var v1) && v1 == "");
+                Check("removed shortcut resolves to nothing", !HotkeyCatalog.Resolve(map)["pause"].HasValue);
+                Check("removed shortcut has no menu hint", HotkeyCatalog.Display("pause", map) == null);
+                HotkeyCatalog.TryParse("Ctrl+Alt+P", out var ctrlAltP);
+                HotkeyCatalog.Set(map, "pause", ctrlAltP);
+                Check("setting the default again drops the entry", !map.ContainsKey("pause"));
+                HotkeyCatalog.TryParse("Ctrl+Alt+F12", out var f12);
+                HotkeyCatalog.Set(map, "manage", f12);
+                Check("custom binding stored as text", map["manage"] == "Ctrl+Alt+F12");
+                Check("duplicate detection names the owner", HotkeyCatalog.FindDuplicate("reload", f12, map) == "manage");
+                Check("no duplicate with itself", HotkeyCatalog.FindDuplicate("manage", f12, map) == null);
+                HotkeyCatalog.Set(map, "manage", null);
+                Check("removing a default-less shortcut drops the entry", !map.ContainsKey("manage"));
+                Check("invalid saved text falls back to unbound",
+                    !HotkeyCatalog.Resolve(new Dictionary<string, string> { ["pause"] = "Shift+P" })["pause"].HasValue);
+            }
+
             Console.WriteLine("Config JSON round-trip (AppCoordinator.SerializeConfig):");
             var roundCfg = AppCoordinator.GetDefaultConfig();
             roundCfg.Discord.Details = "Idle text";
@@ -1541,6 +1580,13 @@ namespace Tests
                         menu.Items.OfType<System.Windows.Forms.ToolStripMenuItem>()
                             .Any(i => (i.Tag as string) == FluentGlyphs.Globe && i.DropDownItems.Count > 0));
                     Check("stats submenu has all 9 entries", controller.StatisticsMenuItem.DropDownItems.Count == 9);
+                    var kbItem = menu.Items.OfType<System.Windows.Forms.ToolStripMenuItem>()
+                        .FirstOrDefault(i => (i.Tag as string) == FluentGlyphs.Keyboard);
+                    Check("tray has a Keyboard Shortcuts item", kbItem != null);
+                    kbItem?.PerformClick();
+                    Check("Keyboard Shortcuts opens the manager", shell.Called.Contains("OpenHotkeyManager"));
+                    Check("pause item shows its current shortcut",
+                        controller.PauseItem.ShortcutKeyDisplayString == HotkeyCatalog.Display(HotkeyCatalog.Pause, SettingsService.Instance.GetHotkeys()));
                 }
             }
             catch (Exception ex)
@@ -1974,6 +2020,7 @@ namespace Tests
             public bool IsStatsOpen { get; set; }
             public readonly List<string> Called = new List<string>();
             public void ToggleManageAppsVisibility() => Called.Add("ToggleManageApps");
+            public void OpenHotkeyManager() => Called.Add("OpenHotkeyManager");
             public void TogglePreviewVisibility() => Called.Add("TogglePreview");
             public void RebuildTrayMenuDeferred() => Called.Add("RebuildDeferred");
             public void CheckForUpdatesFromMenu() => Called.Add("CheckUpdates");

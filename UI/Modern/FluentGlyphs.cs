@@ -92,6 +92,8 @@ namespace geetRPCS.UI.Modern
         public const string FolderOpen = "\uE838";
         /// <summary>Add plus (manage shortcuts) — E710.</summary>
         public const string Add = "\uE710";
+        /// <summary>Keyboard (keyboard shortcuts manager) — E765.</summary>
+        public const string Keyboard = "\uE765";
         /// <summary>CheckMark (submenu selection indicator) — E73E.</summary>
         public const string CheckMark = "\uE73E";
 

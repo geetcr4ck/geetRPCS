@@ -42,6 +42,15 @@ namespace geetRPCS.Models
         public string LogLevel { get; set; } = "INFO"; // DEBUG, INFO, WARN, ERROR
         [JsonPropertyName("autoUpdateEnabled")]
         public bool AutoUpdateEnabled { get; set; } = false;
+        /// <summary>Global keyboard shortcuts by action id (see HotkeyCatalog).
+        /// A missing id uses the default; "" means the user removed it;
+        /// anything else is a gesture such as "Ctrl+Alt+P".</summary>
+        [JsonPropertyName("hotkeys")]
+        public Dictionary<string, string> Hotkeys { get; set; } = new Dictionary<string, string>();
+        /// <summary>Play the confirmation beep when a global shortcut fires.</summary>
+        [JsonPropertyName("hotkeySound")]
+        public bool HotkeySound { get; set; } = true;
+
         [JsonPropertyName("shortcutPreferences")]
         public ShortcutPreferences ShortcutPreferences { get; set; } = new ShortcutPreferences();
     }

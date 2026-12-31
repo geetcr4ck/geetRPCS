@@ -1,0 +1,191 @@
+<!--
+    geetRPCS - Keyboard Shortcuts manager (ModernWpf / Fluent).
+    Lists every system-wide shortcut geetRPCS registers. Click a shortcut to
+    record a new combination, ✕ removes it (freeing the keys for other
+    programs), ↺ restores its default. Changes are saved immediately; our own
+    shortcuts are paused while the window is open so they can be re-recorded.
+-->
+<Window x:Class="geetRPCS.UI.Modern.HotkeyManagerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.modernwpf.com/2019"
+        Title="geetRPCS"
+        Width="560"
+        MaxHeight="720"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ui:ThemeManager.IsThemeAware="True"
+        UseLayoutRounding="True"
+        Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
+        Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <!-- Small round icon button (reset / remove). -->
+        <Style x:Key="IconButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" CornerRadius="6" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The shortcut "field": keycaps, "Not set", or the recording prompt. -->
+        <Style x:Key="KeycapButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="MinWidth" Value="160" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Field" CornerRadius="4" BorderThickness="1" Padding="8,4" MinHeight="32"
+                                Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                            <Grid VerticalAlignment="Center">
+                                <!-- Bound keycaps -->
+                                <ItemsControl ItemsSource="{Binding Keycaps}" HorizontalAlignment="Center"
+                                              Visibility="{Binding ShowKeycaps, Converter={StaticResource BoolToVisibility}}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="4" Padding="6,1" Margin="2,0" BorderThickness="1,1,1,2"
+                                                    Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                                                <TextBlock Text="{Binding}" FontSize="12" FontWeight="SemiBold" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <!-- Not set / recording prompt -->
+                                <TextBlock Text="{Binding FieldText}" FontSize="12" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                           Visibility="{Binding ShowFieldText, Converter={StaticResource BoolToVisibility}}" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsRecording}" Value="True">
+                                <Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                <Setter TargetName="Field" Property="BorderThickness" Value="2" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24,20,24,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header: section title, what the shortcuts do, and the "paused while open" note -->
+        <StackPanel>
+            <TextBlock x:Name="HeaderTitle" FontSize="12" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Name="HeaderSubtitle" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+            <Grid Margin="0,8,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,1,0,0"
+                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock x:Name="PausedNote" Grid.Column="1" FontSize="12" Margin="8,0,0,0" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+            </Grid>
+        </StackPanel>
+
+        <!-- Rows (the window grows with them up to MaxHeight, then this scrolls) -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="RowList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border CornerRadius="6" Padding="12,8" Margin="0,0,0,6" BorderThickness="1"
+                                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <!-- Name, default shortcut on its own line (never split mid-shortcut),
+                                     the longer description as the tooltip. -->
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0" Background="Transparent"
+                                            ToolTip="{Binding Description}">
+                                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding DefaultText}" FontSize="11" Margin="0,1,0,0" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                    <TextBlock Text="{Binding Status}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap"
+                                               Visibility="{Binding HasStatus, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding StatusIsError}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                                <Button Grid.Column="1" Style="{StaticResource KeycapButton}" VerticalAlignment="Center"
+                                        Click="OnFieldClick" ToolTip="{Binding FieldTip}" />
+                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE777;"
+                                        Click="OnResetClick" ToolTip="{Binding ResetTip}"
+                                        Visibility="{Binding CanReset, Converter={StaticResource BoolToVisibility}}" />
+                                <Button Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xE711;"
+                                        Click="OnRemoveClick" ToolTip="{Binding RemoveTip}"
+                                        Visibility="{Binding IsSet, Converter={StaticResource BoolToVisibility}}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Footer: beep toggle, then the buttons right-aligned like the other dialogs -->
+        <StackPanel Grid.Row="2" Margin="0,8,0,0">
+            <CheckBox x:Name="SoundCheck" Checked="OnSoundChanged" Unchecked="OnSoundChanged" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                <Button x:Name="RestoreButton" MinWidth="96" Height="32" Padding="12,0" Margin="0,0,8,0"
+                        Click="OnRestoreDefaultsClick" />
+                <Button x:Name="RemoveAllButton" MinWidth="96" Height="32" Padding="12,0" Margin="0,0,8,0"
+                        Click="OnRemoveAllClick" />
+                <Button x:Name="DoneButton" Width="96" Height="32" Click="OnDoneClick"
+                        Style="{StaticResource AccentButtonStyle}" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>

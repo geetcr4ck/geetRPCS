@@ -33,35 +33,59 @@ namespace geetRPCS.Services
     }
     internal class GlobalHotkey : IDisposable
     {
-        private const int WM_HOTKEY = 0x0312;
         private const int MOD_ALT = 0x0001, MOD_CONTROL = 0x0002, MOD_SHIFT = 0x0004, MOD_WIN = 0x0008;
+        private const int MOD_NOREPEAT = 0x4000;
+        // Each hotkey owns its message window, so one fixed id per window is
+        // enough (ids must stay within 0x0000-0xBFFF for applications).
+        private const int HotkeyId = 1;
         private readonly HotkeyMessageWindow _window;
-        private readonly int _id;
         private bool _isRegistered;
         public event Action HotkeyPressed;
+
+        /// <summary>True when Windows accepted the combination (false = another
+        /// program already owns it).</summary>
+        public bool IsRegistered => _isRegistered;
+
         public GlobalHotkey(Keys modifiers, Keys key)
+            : this(ToFlags(modifiers), (int)key) { }
+
+        public GlobalHotkey(HotkeyGesture gesture)
+            : this(gesture.Modifiers, gesture.VirtualKey) { }
+
+        private GlobalHotkey(int fsModifiers, int vk)
         {
             _window = new HotkeyMessageWindow();
-            _id = this.GetHashCode();
             _window.HotkeyPressed += () => HotkeyPressed?.Invoke();
-            Register(modifiers, key);
-        }
-        private void Register(Keys modifiers, Keys key)
-        {
-            int fsModifiers = 0;
-            if (modifiers.HasFlag(Keys.Alt)) fsModifiers |= MOD_ALT;
-            if (modifiers.HasFlag(Keys.Control)) fsModifiers |= MOD_CONTROL;
-            if (modifiers.HasFlag(Keys.Shift)) fsModifiers |= MOD_SHIFT;
-            if (RegisterHotKey(_window.Handle, _id, fsModifiers, (int)key))
+            if (RegisterHotKey(_window.Handle, HotkeyId, fsModifiers | MOD_NOREPEAT, vk))
                 _isRegistered = true;
             else
                 System.Diagnostics.Debug.WriteLine("Failed to register hotkey. It may already be in use.");
         }
+
+        private static int ToFlags(Keys modifiers)
+        {
+            int fs = 0;
+            if (modifiers.HasFlag(Keys.Alt)) fs |= MOD_ALT;
+            if (modifiers.HasFlag(Keys.Control)) fs |= MOD_CONTROL;
+            if (modifiers.HasFlag(Keys.Shift)) fs |= MOD_SHIFT;
+            if (modifiers.HasFlag(Keys.LWin) || modifiers.HasFlag(Keys.RWin)) fs |= MOD_WIN;
+            return fs;
+        }
+
+        /// <summary>Checks whether a combination is free right now by registering
+        /// and immediately releasing it. Call while geetRPCS's own shortcuts are
+        /// suspended, or they count as "taken".</summary>
+        public static bool IsAvailable(HotkeyGesture gesture)
+        {
+            using var probe = new GlobalHotkey(gesture);
+            return probe.IsRegistered;
+        }
+
         public void Dispose()
         {
             if (_isRegistered)
             {
-                UnregisterHotKey(_window.Handle, _id);
+                UnregisterHotKey(_window.Handle, HotkeyId);
                 _isRegistered = false;
             }
             _window.DestroyHandle();

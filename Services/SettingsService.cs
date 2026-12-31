@@ -91,6 +91,20 @@ namespace geetRPCS.Services
             get { lock (_lock) { return _settings.CustomApps; } }
             set { lock (_lock) { _settings.CustomApps = value; } }
         }
+        /// <summary>Copy of the saved shortcut map (id → gesture, "" = removed).</summary>
+        public Dictionary<string, string> GetHotkeys()
+        {
+            lock (_lock) { return new Dictionary<string, string>(_settings.Hotkeys ?? new Dictionary<string, string>()); }
+        }
+        public void SetHotkeys(Dictionary<string, string> map)
+        {
+            lock (_lock) { _settings.Hotkeys = new Dictionary<string, string>(map ?? new Dictionary<string, string>()); }
+        }
+        public bool HotkeySound
+        {
+            get { lock (_lock) { return _settings.HotkeySound; } }
+            set { lock (_lock) { _settings.HotkeySound = value; } }
+        }
         public string LogLevel
         {
             get { lock (_lock) { return _settings.LogLevel; } }
