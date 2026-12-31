@@ -123,7 +123,7 @@ Output lands in `publish/portable/` or `publish/minimal/`.
 - ⏸️ Pause • 🔒 Private Mode • 📊 Statistics (CSV/JSON export) • 🛠️ Manage Apps
 - ✨ **Custom Rich Presence editor** — idle/active templates, buttons, elapsed time, your own Discord Application ID, all from the tray
 - ➕ **Add Custom App** from the menu — process name pickers, stored in `settings.json` (survives apps-database updates)
-- ⌨️ Five global hotkeys (Pause / Preview / Private / Reload / Stats) and a 14-item Fluent tray menu with System / Dark / Light theme switcher
+- ⌨️ Global hotkeys (Pause / Preview / Private / Reload / Stats, plus an optional Manage Apps key) — change or remove any of them in tray → **Keyboard Shortcuts** and a 14-item Fluent tray menu with System / Dark / Light theme switcher
 - 🌐 **23 languages** shipped; English + Bahasa Indonesia fully translated, rest fall back per-key to English
 
 **Customization**
@@ -177,6 +177,9 @@ Output lands in `publish/portable/` or `publish/minimal/`.
 | `Ctrl + Alt + H` | 🔒 Toggle Private Mode |
 | `Ctrl + Alt + R` | 🔄 Reload Config |
 | `Ctrl + Alt + S` | 📊 Show Today's Stats |
+| *(not set)* | 🛠️ Open Manage Apps |
+
+These are the defaults. Tray → **⌨️ Keyboard Shortcuts…** lists every system-wide shortcut geetRPCS takes: click one to record a new combination (Ctrl, Alt or Win required), ✕ to remove it so the keys are free for other programs, ↺ to restore its default. Combinations already owned by another program are refused, and the tray menu shows the current shortcut next to each action. Saved as `hotkeys` in `settings.json`.
 
 ### <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icons/tray-dark.svg"><img src="assets/icons/tray-light.svg" width="28" height="28" align="absmiddle" alt=""></picture> System Tray Menu
 
