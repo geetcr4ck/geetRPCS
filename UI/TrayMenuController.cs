@@ -65,10 +65,14 @@ namespace geetRPCS.UI
                 PauseItem = CreateMenuItem(_coordinator.IsPaused ? LanguageManager.Current.MenuResume : LanguageManager.Current.MenuPause,
                     _coordinator.IsPaused ? FluentGlyphs.Play : FluentGlyphs.Pause, isChecked: _coordinator.IsPaused);
                 PauseItem.Click += (_, __) => _coordinator.TogglePause();
+                // Current global shortcut as a right-aligned hint (none when removed).
+                var hotkeys = SettingsService.Instance.GetHotkeys();
+                SetShortcutHint(PauseItem, HotkeyCatalog.Pause, hotkeys);
                 menu.Items.Add(PauseItem);
 
                 PrivateModeItem = CreateMenuItem(LanguageManager.Current.MenuPrivateMode, FluentGlyphs.Lock, isChecked: _coordinator.PrivateMode);
                 PrivateModeItem.Click += (_, __) => _coordinator.TogglePrivateMode();
+                SetShortcutHint(PrivateModeItem, HotkeyCatalog.Private, hotkeys);
                 menu.Items.Add(PrivateModeItem);
 
                 MouseEnergyItem = CreateMenuItem(LanguageManager.Current.MenuMouseEnergy, FluentGlyphs.Mouse,
@@ -157,6 +161,7 @@ namespace geetRPCS.UI
                     // laggy.
                     _shell.ToggleManageAppsVisibility();
                 };
+                SetShortcutHint(manageAppsItem, HotkeyCatalog.ManageApps, hotkeys);
                 menu.Items.Add(manageAppsItem);
 
                 // Custom Rich Presence: the one-stop GUI for building your own
@@ -181,6 +186,11 @@ namespace geetRPCS.UI
                         }
                     });
                 menu.Items.Add(customPresenceItem);
+
+                // Keyboard Shortcuts: change or remove every global shortcut
+                // geetRPCS registers (same immediate modal-open pattern).
+                menu.Items.Add(CreateMenuItem(LanguageManager.Current.MenuKeyboardShortcuts ?? "⌨️ Keyboard Shortcuts…",
+                    FluentGlyphs.Keyboard, (_, __) => _shell.OpenHotkeyManager()));
                 menu.Items.Add(new ToolStripSeparator());
 
                 AddStatisticsMenu(menu);
@@ -200,6 +210,7 @@ namespace geetRPCS.UI
                         _shell.TogglePreviewVisibility();
                     }));
                 };
+                SetShortcutHint(PreviewMenuItem, HotkeyCatalog.Preview, hotkeys);
                 menu.Items.Add(PreviewMenuItem);
                 menu.Items.Add(new ToolStripSeparator());
 
@@ -284,6 +295,15 @@ namespace geetRPCS.UI
         /// Doubling the ampersand is the WinForms idiom for a literal "&".</summary>
         internal static string EscapeMnemonics(string text)
             => string.IsNullOrEmpty(text) ? text : text.Replace("&", "&&");
+
+        /// <summary>Shows the action's current global shortcut right-aligned in
+        /// the menu item (nothing when the user removed it).</summary>
+        private static void SetShortcutHint(ToolStripMenuItem item, string actionId, System.Collections.Generic.IReadOnlyDictionary<string, string> saved)
+        {
+            string text = HotkeyCatalog.Display(actionId, saved);
+            item.ShortcutKeyDisplayString = text;
+            item.ShowShortcutKeys = text != null;
+        }
 
         /// <summary>Builds a menu item with the emoji prefix stripped from the
         /// localized text and replaced by a monochrome Segoe Fluent glyph image.
@@ -412,7 +432,9 @@ namespace geetRPCS.UI
             var statsMenu = CreateMenuItem(LanguageManager.Current.MenuStatistics, FluentGlyphs.Chart,
                 isChecked: _shell.IsStatsOpen);
             StatisticsMenuItem = statsMenu;
-            statsMenu.DropDownItems.Add(CreateMenuItem(LanguageManager.Current.MenuToday, FluentGlyphs.Calendar, (_, __) => _coordinator.Stats.ShowToday()));
+            var todayItem = CreateMenuItem(LanguageManager.Current.MenuToday, FluentGlyphs.Calendar, (_, __) => _coordinator.Stats.ShowToday());
+            SetShortcutHint(todayItem, HotkeyCatalog.Stats, SettingsService.Instance.GetHotkeys());
+            statsMenu.DropDownItems.Add(todayItem);
             statsMenu.DropDownItems.Add(CreateMenuItem(LanguageManager.Current.MenuThisWeek, FluentGlyphs.CalendarWeek, (_, __) => _coordinator.Stats.ShowWeek()));
             statsMenu.DropDownItems.Add(CreateMenuItem(LanguageManager.Current.MenuThisMonth, FluentGlyphs.Chart, (_, __) => _coordinator.Stats.ShowMonth()));
             statsMenu.DropDownItems.Add(CreateMenuItem(LanguageManager.Current.MenuAllTime, FluentGlyphs.Stopwatch, (_, __) => _coordinator.Stats.ShowAllTime()));
@@ -441,11 +463,13 @@ namespace geetRPCS.UI
             quickActionsMenu.DropDownItems.Add(CreateMenuItem(LanguageManager.Current.MenuEditApps, FluentGlyphs.Edit,
                 (_, __) => OpenFileWithEditor(AppPaths.AppsPath, "apps.json")));
             quickActionsMenu.DropDownItems.Add(new ToolStripSeparator());
-            quickActionsMenu.DropDownItems.Add(CreateMenuItem(LanguageManager.Current.MenuReloadAll, FluentGlyphs.Refresh, (_, __) =>
+            var reloadItem = CreateMenuItem(LanguageManager.Current.MenuReloadAll, FluentGlyphs.Refresh, (_, __) =>
             {
                 if (MessageDialog.Confirm(LanguageManager.Current.DialogReloadMessage, LanguageManager.Current.DialogReloadTitle))
                     _coordinator.ReloadConfig();
-            }));
+            });
+            SetShortcutHint(reloadItem, HotkeyCatalog.Reload, SettingsService.Instance.GetHotkeys());
+            quickActionsMenu.DropDownItems.Add(reloadItem);
 
             quickActionsMenu.DropDownItems.Add(new ToolStripSeparator());
             var shortcutMenu = CreateMenuItem(LanguageManager.Current.MenuManageShortcuts ?? "➕ Manage Shortcuts", FluentGlyphs.Add);
@@ -616,4 +640,4 @@ namespace geetRPCS.UI
 
         #endregion
     }
-}
+}

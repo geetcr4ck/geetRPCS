@@ -26,6 +26,8 @@ namespace geetRPCS.UI
         bool IsStatsOpen { get; }
 
         void ToggleManageAppsVisibility();
+        /// <summary>Opens the Keyboard Shortcuts manager (modal).</summary>
+        void OpenHotkeyManager();
         void TogglePreviewVisibility();
         void RebuildTrayMenuDeferred();
         void CheckForUpdatesFromMenu();

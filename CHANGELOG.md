@@ -4,6 +4,23 @@ All notable changes to **geetRPCS**, newest first. Entries before v1.3.4 are con
 
 ---
 
+## Unreleased
+
+### Added ✨
+
+- `[FEAT]` **Keyboard Shortcuts Manager** – New tray item **⌨️ Keyboard Shortcuts…** opens a Fluent window (`UI/Modern/HotkeyManagerWindow`) listing every system-wide shortcut geetRPCS registers. Click a shortcut and press a new combination to change it, ✕ to remove it so the keys are free for other programs, ↺ to restore its default; **Restore defaults**, **Remove all** and a beep toggle are in the footer. Combinations without Ctrl/Alt/Win (they would block normal typing), duplicates of another geetRPCS action and combinations another program already owns are refused, with the reason shown. Shortcuts are released while the window is open so the recorder sees every key, and re-registered when it closes.
+- `[FEAT]` **Optional Open Manage Apps Shortcut** – A sixth action, off by default.
+- `[FEAT]` **Shortcut Settings** – Saved as `hotkeys` (action id → gesture; a missing id uses the default, `""` means removed) and `hotkeySound` in `settings.json`. Existing settings files keep the five original defaults (Ctrl+Alt+P / V / R / H / S).
+- `[UX]` **Shortcut Hints in the Tray Menu** – Pause, Private Mode, Manage Apps, Preview, Statistics → Today and Reload All show their current shortcut, or nothing when it is removed. A balloon reports shortcuts another program took.
+- `[TEST]` **Shortcut Tests** – Gesture parse/format round-trip, the modifier rule, removal and default handling, duplicate detection, invalid saved text, and the tray entry and hints.
+
+### Changed 🔄
+
+- `[CORE]` **`GlobalHotkey`** – Takes a `HotkeyGesture` (modifiers + virtual key, including Win), exposes `IsRegistered`, and adds an `IsAvailable` probe. `Services/HotkeyCatalog.cs` holds the actions, defaults and validation. An exception in a shortcut's action is logged instead of reaching the message loop.
+- `[LOC]` **Strings** – 35 new keys in `Models/Language.cs` and all 24 language files (Indonesian translated, English fallback elsewhere). `guide_started_3` mentions that the defaults can be changed.
+
+---
+
 ## v1.4.4 — Miro Support
 
 This update adds **Miro** to the app database so the collaborative whiteboard is detected and surfaces a Rich Presence with a custom icon and 18 new witty status lines. The data-driven model keeps the change to two JSON files (no code) and bumps both database versions to keep the in-app updater in sync.
