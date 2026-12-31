@@ -64,6 +64,8 @@ namespace geetRPCS.UI.Modern
         public string Id => Action.Id;
         public string Name { get; }
         public string Description { get; }
+        /// <summary>"Default: Ctrl+Alt+P" or "Off by default", shown under the name.</summary>
+        public string DefaultText { get; set; }
         public string FieldTip { get; set; }
         public string ResetTip { get; set; }
         public string RemoveTip { get; set; }
@@ -142,6 +144,7 @@ namespace geetRPCS.UI.Modern
 
             _rows = HotkeyCatalog.Actions.Select(a => new HotkeyRowViewModel(a, ActionName(a), ActionDescription(a))
             {
+                DefaultText = DefaultText(a),
                 FieldTip = L.HkFieldTip ?? "Click, then press the new key combination",
                 ResetTip = L.HkResetTip ?? "Restore the default shortcut",
                 RemoveTip = L.HkRemoveTip ?? "Remove this shortcut",
@@ -188,10 +191,15 @@ namespace geetRPCS.UI.Modern
                 HotkeyCatalog.ManageApps => L.HkDescManage,
                 _ => null
             } ?? a.Description;
-            string def = a.Default != null
+            return desc;
+        }
+
+        private static string DefaultText(HotkeyAction a)
+        {
+            var L = LanguageManager.Current;
+            return a.Default != null
                 ? string.Format(L.HkDefaultIs ?? "Default: {0}", a.Default)
                 : (L.HkNoDefault ?? "Off by default");
-            return $"{desc} · {def}";
         }
 
         private void RefreshRows()

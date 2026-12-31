@@ -10,27 +10,27 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.modernwpf.com/2019"
         Title="geetRPCS"
-        Width="680" Height="640"
-        MinWidth="560" MinHeight="440"
+        Width="560"
+        MaxHeight="720"
+        SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
         ui:ThemeManager.IsThemeAware="True"
         UseLayoutRounding="True"
         Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
         Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-        <SolidColorBrush x:Key="BlurpleBrush" Color="#5865F2" />
-        <SolidColorBrush x:Key="ErrorBrush" Color="#E5484D" />
-        <SolidColorBrush x:Key="OkBrush" Color="#23A55A" />
 
         <!-- Small round icon button (reset / remove). -->
         <Style x:Key="IconButton" TargetType="Button">
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Width" Value="32" />
-            <Setter Property="Height" Value="32" />
-            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Margin" Value="4,0,0,0" />
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontSize" Value="12" />
             <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -51,12 +51,12 @@
         <!-- The shortcut "field": keycaps, "Not set", or the recording prompt. -->
         <Style x:Key="KeycapButton" TargetType="Button">
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="MinWidth" Value="190" />
+            <Setter Property="MinWidth" Value="160" />
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Field" CornerRadius="6" BorderThickness="1" Padding="10,6" MinHeight="36"
+                        <Border x:Name="Field" CornerRadius="4" BorderThickness="1" Padding="8,4" MinHeight="32"
                                 Background="{DynamicResource ControlFillColorDefaultBrush}"
                                 BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
                             <Grid VerticalAlignment="Center">
@@ -70,7 +70,7 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border CornerRadius="4" Padding="8,2" Margin="2,0" BorderThickness="1,1,1,2"
+                                            <Border CornerRadius="4" Padding="6,1" Margin="2,0" BorderThickness="1,1,1,2"
                                                     Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                                                     BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
                                                 <TextBlock Text="{Binding}" FontSize="12" FontWeight="SemiBold" />
@@ -89,7 +89,7 @@
                                 <Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource TextFillColorTertiaryBrush}" />
                             </Trigger>
                             <DataTrigger Binding="{Binding IsRecording}" Value="True">
-                                <Setter TargetName="Field" Property="BorderBrush" Value="{StaticResource BlurpleBrush}" />
+                                <Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                                 <Setter TargetName="Field" Property="BorderThickness" Value="2" />
                             </DataTrigger>
                         </ControlTemplate.Triggers>
@@ -99,38 +99,37 @@
         </Style>
     </Window.Resources>
 
-    <Grid>
+    <Grid Margin="24,20,24,16">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Header -->
-        <StackPanel Margin="24,20,24,8">
-            <TextBlock x:Name="HeaderTitle" FontSize="22" FontWeight="SemiBold" />
-            <TextBlock x:Name="HeaderSubtitle" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap"
+        <!-- Header: section title, what the shortcuts do, and the "paused while open" note -->
+        <StackPanel>
+            <TextBlock x:Name="HeaderTitle" FontSize="12" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Name="HeaderSubtitle" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
+                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+            <Grid Margin="0,8,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,1,0,0"
+                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock x:Name="PausedNote" Grid.Column="1" FontSize="12" Margin="8,0,0,0" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+            </Grid>
         </StackPanel>
 
-        <!-- "paused while open" note -->
-        <Border Grid.Row="1" Margin="24,4,24,10" Padding="12,8" CornerRadius="6"
-                Background="{DynamicResource SubtleFillColorSecondaryBrush}">
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center"
-                           Foreground="{StaticResource BlurpleBrush}" />
-                <TextBlock x:Name="PausedNote" FontSize="12" Margin="10,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-            </StackPanel>
-        </Border>
-
-        <!-- Rows -->
-        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="24,0,24,8">
+        <!-- Rows (the window grows with them up to MaxHeight, then this scrolls) -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <ItemsControl x:Name="RowList">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border CornerRadius="8" Padding="16,12" Margin="0,0,0,8" BorderThickness="1"
+                        <Border CornerRadius="6" Padding="12,8" Margin="0,0,0,6" BorderThickness="1"
                                 Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                                 BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
                             <Grid>
@@ -140,18 +139,21 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding Description}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"
-                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Text="{Binding Status}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
+                                <!-- Name, default shortcut on its own line (never split mid-shortcut),
+                                     the longer description as the tooltip. -->
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0" Background="Transparent"
+                                            ToolTip="{Binding Description}">
+                                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding DefaultText}" FontSize="11" Margin="0,1,0,0" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                    <TextBlock Text="{Binding Status}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap"
                                                Visibility="{Binding HasStatus, Converter={StaticResource BoolToVisibility}}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
-                                                <Setter Property="Foreground" Value="{StaticResource OkBrush}" />
+                                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding StatusIsError}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -173,22 +175,17 @@
             </ItemsControl>
         </ScrollViewer>
 
-        <!-- Footer -->
-        <Border Grid.Row="3" Padding="24,12" BorderThickness="0,1,0,0"
-                BorderBrush="{DynamicResource SubtleFillColorSecondaryBrush}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <CheckBox x:Name="SoundCheck" Checked="OnSoundChanged" Unchecked="OnSoundChanged" Margin="0,0,16,0" />
-                    <Button x:Name="RestoreButton" Padding="12,5" Click="OnRestoreDefaultsClick" />
-                    <Button x:Name="RemoveAllButton" Padding="12,5" Margin="8,0,0,0" Click="OnRemoveAllClick" />
-                </StackPanel>
-                <Button x:Name="DoneButton" Grid.Column="1" Padding="22,7" Click="OnDoneClick"
+        <!-- Footer: beep toggle, then the buttons right-aligned like the other dialogs -->
+        <StackPanel Grid.Row="2" Margin="0,8,0,0">
+            <CheckBox x:Name="SoundCheck" Checked="OnSoundChanged" Unchecked="OnSoundChanged" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                <Button x:Name="RestoreButton" MinWidth="96" Height="32" Padding="12,0" Margin="0,0,8,0"
+                        Click="OnRestoreDefaultsClick" />
+                <Button x:Name="RemoveAllButton" MinWidth="96" Height="32" Padding="12,0" Margin="0,0,8,0"
+                        Click="OnRemoveAllClick" />
+                <Button x:Name="DoneButton" Width="96" Height="32" Click="OnDoneClick"
                         Style="{StaticResource AccentButtonStyle}" />
-            </Grid>
-        </Border>
+            </StackPanel>
+        </StackPanel>
     </Grid>
 </Window>
